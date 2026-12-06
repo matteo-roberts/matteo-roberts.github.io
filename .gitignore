@@ -1,0 +1,8 @@
+# Inspiration screenshots are other people's work: never commit them
+inspiration/
+Prompt/
+
+# OS / editor clutter
+.DS_Store
+Thumbs.db
+desktop.ini

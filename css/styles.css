@@ -1,0 +1,721 @@
+/* ==========================================================================
+   styles.css: Matteo Roberts portfolio
+   One shared stylesheet for every page. Sections:
+
+     1.  Design tokens (colours, fonts, type scale, spacing, shape, motion)
+     2.  Reset & base
+     3.  Typography
+     4.  Layout
+     5.  Buttons, pills & tags
+     6.  Cards
+     7.  Graph-paper background
+     8.  Site header / nav
+     9.  Site footer
+     10. Scroll reveal
+     11. Reduced motion
+
+   Page-specific sections are added below these as the site is built.
+   ========================================================================== */
+
+
+/* ==========================================================================
+   1. Design tokens
+   Change a value here and it updates everywhere.
+   ========================================================================== */
+:root {
+  /* --- Colour --- */
+  --bg: #fafaf8;            /* warm off-white page background */
+  --surface: #ffffff;       /* cards */
+  --text: #1c1917;          /* near-black body text */
+  --muted: #6b6560;         /* secondary text (AA on --bg and --surface) */
+  --line: #e7e5e0;          /* dividers & borders */
+  --grid: #ebe8e2;          /* graph-paper lines */
+
+  --accent: #e6b84a;        /* mustard: backgrounds only, always with dark text */
+  --accent-hover: #d4a53a;
+  --green: #3d6b35;         /* status lines & growth labels */
+  --pink-bg: #fde4e1;       /* status pill badge */
+  --pink-text: #9b2c22;
+  --pink-dot: #e0473a;
+
+  --dark: #1e1a18;          /* dark bands */
+  --on-dark: #f5f3ee;
+  --on-dark-muted: #a8a29e;
+  --on-dark-line: #3a3431;
+
+  --note-yellow: #fde58a;   /* sticky notes */
+  --note-blue: #cfe0fb;
+
+  /* --- Fonts --- */
+  --font-display: "Pixelify Sans", ui-monospace, monospace;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --font-hand: "Caveat", "Segoe Print", cursive;
+
+  /* --- Fluid type scale --- */
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-base: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+  --fs-md: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+  --fs-lg: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);
+  --fs-xl: clamp(1.625rem, 1.3rem + 1.6vw, 2.5rem);
+  --fs-2xl: clamp(2.25rem, 1.6rem + 3vw, 4rem);
+  --fs-hero: clamp(3rem, 1.4rem + 7vw, 7rem);
+
+  /* --- Spacing --- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+  --section-y: clamp(4rem, 3rem + 5vw, 8rem);
+
+  /* --- Shape --- */
+  --radius: 14px;
+  --radius-sm: 8px;
+  --radius-pill: 999px;
+  --shadow: 0 1px 2px rgb(28 25 23 / 0.04), 0 4px 16px rgb(28 25 23 / 0.06);
+  --shadow-lift: 0 2px 4px rgb(28 25 23 / 0.06), 0 14px 32px rgb(28 25 23 / 0.1);
+
+  /* --- Layout --- */
+  --container: 72rem;
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+  --header-h: 4rem;
+
+  /* --- Motion --- */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur: 0.25s;
+}
+
+
+/* ==========================================================================
+   2. Reset & base
+   ========================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-h) + 1rem);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: var(--fs-base);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+main {
+  flex: 1;
+}
+
+main:focus {
+  outline: none;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+img {
+  height: auto;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--text);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* "Skip to content" link: hidden until focused with the keyboard */
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: var(--space-4);
+  z-index: 100;
+  padding: 0.6rem 1.1rem;
+  border-radius: var(--radius-pill);
+  background: var(--text);
+  color: var(--bg);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: var(--space-4);
+}
+
+/* Shown only when JavaScript is off */
+.noscript {
+  margin: 0;
+  padding: var(--space-3) var(--gutter);
+  background: var(--accent);
+  font-size: var(--fs-sm);
+  text-align: center;
+}
+
+
+/* ==========================================================================
+   3. Typography
+   ========================================================================== */
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+}
+
+/* Pixel display font for headings */
+.display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.h-hero {
+  font-size: var(--fs-hero);
+}
+
+.h-section {
+  font-size: var(--fs-2xl);
+  margin-bottom: var(--space-7);
+}
+
+/* Small uppercase, widely letter-spaced section labels */
+.label {
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  color: var(--muted);
+}
+
+/* Meta text: dates, read time, tags */
+.meta {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  letter-spacing: 0.02em;
+}
+
+/* Intro sentences */
+.lead {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.lead-light {
+  font-size: var(--fs-md);
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.light {
+  font-weight: 300;
+}
+
+.hand {
+  font-family: var(--font-hand);
+}
+
+/* Inline text links: underline appears on hover */
+.link {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  text-decoration-color: transparent;
+  transition: text-decoration-color var(--dur);
+}
+
+.link:hover {
+  text-decoration-color: currentColor;
+}
+
+
+/* ==========================================================================
+   4. Layout
+   ========================================================================== */
+.container {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.section {
+  padding-block: var(--section-y);
+}
+
+
+/* ==========================================================================
+   5. Buttons, pills & tags
+   ========================================================================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.85em 1.5em;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--dur), border-color var(--dur), transform var(--dur) var(--ease);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn--dark {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.btn--dark:hover {
+  background: #000;
+}
+
+.btn--accent {
+  background: var(--accent);
+  color: var(--text);
+}
+
+.btn--accent:hover {
+  background: var(--accent-hover);
+}
+
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* Outlined uppercase tag */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.5em 1.1em;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1.2;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--text);
+}
+
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Green "Currently: ..." status line with a small dot */
+.status-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--green);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+}
+
+.status-line::before {
+  content: "";
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 3px rgb(61 107 53 / 0.15);
+}
+
+
+/* ==========================================================================
+   6. Cards
+   ========================================================================== */
+.card {
+  padding: var(--space-6);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+
+.card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lift);
+}
+
+
+/* ==========================================================================
+   7. Graph-paper background
+   Two thin line gradients make the grid; the top layer fades it into
+   the page at the bottom.
+   ========================================================================== */
+.graph-paper {
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(to bottom, transparent 70%, var(--bg)),
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 100% 100%, 28px 28px, 28px 28px;
+  background-position: 0 0, -1px -1px, -1px -1px;
+}
+
+
+/* ==========================================================================
+   8. Site header / nav (rendered by main.js)
+   ========================================================================== */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgb(250 250 248 / 0.88);
+  -webkit-backdrop-filter: saturate(1.4) blur(10px);
+  backdrop-filter: saturate(1.4) blur(10px);
+  border-bottom: 1px solid transparent;
+  transition: border-color var(--dur);
+}
+
+.site-header.is-scrolled {
+  border-bottom-color: var(--line);
+}
+
+.nav {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: var(--header-h);
+}
+
+.nav__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.nav__brand img {
+  width: 26px;
+  height: 26px;
+}
+
+/* "Currently" pill: desktop only */
+.now-pill {
+  display: none;
+  align-items: center;
+  gap: 0.6rem;
+  max-width: 22rem;
+  padding: 0.3rem 1rem 0.3rem 0.3rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.now-pill__emoji {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--bg);
+  font-size: 1rem;
+}
+
+.now-pill__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.now-pill__title,
+.now-pill__detail {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.now-pill__title {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.now-pill__detail {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
+/* Mobile menu button */
+.nav__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.95rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+}
+
+.nav__toggle svg {
+  width: 16px;
+  height: 16px;
+}
+
+.nav__links {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav__link {
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--muted);
+  text-decoration: underline 2px;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.6em;
+  transition: color var(--dur), text-decoration-color var(--dur);
+}
+
+.nav__link:hover {
+  color: var(--text);
+  text-decoration-color: var(--line);
+}
+
+.nav__link[aria-current="page"] {
+  color: var(--text);
+  text-decoration-color: currentColor;
+}
+
+/* Mobile: links live in a slide-down panel */
+@media (max-width: 47.99rem) {
+  .nav__links {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    padding: var(--space-2) var(--gutter) var(--space-5);
+    border-bottom: 1px solid var(--line);
+    background: var(--bg);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px);
+    transition: opacity var(--dur), transform var(--dur) var(--ease), visibility 0s linear var(--dur);
+  }
+
+  .nav__links.is-open {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition-delay: 0s;
+  }
+
+  .nav__links li + li {
+    border-top: 1px solid var(--line);
+  }
+
+  .nav__link {
+    display: block;
+    padding-block: 0.9rem;
+    font-size: var(--fs-sm);
+  }
+}
+
+/* Desktop: three-column bar with the pill centred */
+@media (min-width: 48rem) {
+  .nav {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+  }
+
+  .nav__toggle {
+    display: none;
+  }
+
+  .nav__links {
+    display: flex;
+    gap: var(--space-6);
+    grid-column: 3;
+    justify-self: end;
+  }
+}
+
+@media (min-width: 60rem) {
+  .now-pill {
+    display: inline-flex;
+  }
+}
+
+
+/* ==========================================================================
+   9. Site footer (rendered by main.js)
+   ========================================================================== */
+.site-footer {
+  border-top: 1px solid var(--line);
+  padding-block: var(--space-6);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+
+.footer__social {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.icon-link {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  transition: background-color var(--dur), color var(--dur), border-color var(--dur);
+}
+
+.icon-link:hover {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--bg);
+}
+
+.icon-link svg {
+  width: 18px;
+  height: 18px;
+}
+
+.footer__top {
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--text);
+}
+
+
+/* ==========================================================================
+   10. Scroll reveal
+   Elements with .reveal fade and rise in when scrolled into view.
+   Only hidden when JS is running (main.js adds .js to <html>).
+   ========================================================================== */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
+}
+
+.js .reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+
+/* ==========================================================================
+   11. Reduced motion
+   Turns off all animation for people who've asked their OS for less motion.
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .js .reveal {
+    opacity: 1;
+    transform: none;
+  }
+
+  .card:hover {
+    transform: none;
+  }
+}

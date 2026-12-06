@@ -1,28 +1,65 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-GB">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <link rel="stylesheet" href="portfoliostyle.css">
-    <title>Portfolio Home</title>
-</html>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Matteo Roberts · Natural Sciences at Cambridge, aspiring quant</title>
+  <meta name="description" content="Matteo Roberts: Natural Sciences student at Cambridge and aspiring quantitative trader. Projects, notes and what I'm into lately.">
+  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Inter:ital,wght@0,300;0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&family=Pixelify+Sans:wght@400;500&display=swap">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/content.js" defer></script>
+  <script src="js/main.js" defer></script>
 </head>
+<body data-page="home" data-root="./">
+  <noscript><p class="noscript">This site uses a little JavaScript for its menu and content. Please enable it for the full experience.</p></noscript>
 
-<body>
-    <h1>Portfolio Home</h1>
-        <div>
-            <p>Hi, I'm Matteo, welcome to my portfolio. I'm an aspiring web developer with a passion for building clean, functional, and visually appealing websites. Alongside coding, I'm preparing to study physics or engineering at university, where I hope to deepen my understanding of problem-solving, design, and innovation. I enjoy combining creativity with logic - whether that's writing code, tackling a physics challenge, or designing projects that make an impact.
-            </p>
+  <main id="main" tabindex="-1">
+
+    <!-- ====================================================================
+         TEMPORARY: Step 1 design-system preview.
+         Replaced by the real landing page in step 2.
+         ==================================================================== -->
+    <section class="graph-paper">
+      <div class="container section">
+        <p class="label">Step 1 · Design system preview</p>
+        <br>
+        <p class="status-line">Currently: studying Natural Sciences at Cambridge</p>
+        <h1 class="display h-hero">Hey, I'm Matteo</h1>
+        <br>
+        <p class="lead">I'm an aspiring quantitative trader studying Natural Sciences (Physical) at Cambridge.</p>
+        <p class="lead-light">Alongside my degree I'm building projects, so have a look at my blog and GitHub.</p>
+        <br>
+        <div class="btn-row">
+          <a class="btn btn--dark" href="#components">See my projects ↓</a>
+          <a class="btn btn--accent" href="about.html">About me →</a>
         </div>
-    <nav> 
-        <ul>
-            <li><a href="portfolioAbout.html">About</a></li>
-            <li><a href="portfolioProjects.html">Projects</a></li>
-            <li><a href="portfolioQualifications.html">Qualifications</a></li>
-            <li><a href="portfolioContact.html">Contact</a></li>
-    </nav>
-    
+      </div>
+    </section>
 
+    <section class="container section reveal" id="components">
+      <h2 class="display h-section">Type &amp; components</h2>
+      <div class="tag-row">
+        <span class="tag">Python</span>
+        <span class="tag">NumPy</span>
+        <span class="tag">Excel modelling</span>
+        <span class="tag">Simulation</span>
+      </div>
+      <br><br>
+      <article class="card">
+        <p class="label">Executive track record-style label</p>
+        <br>
+        <p class="meta">12 OCT 2026 · 6 MIN READ</p>
+        <p class="lead">Card title in Inter 600</p>
+        <p class="lead-light light">A lighter line of body copy in Inter 300, in muted grey.</p>
+        <br>
+        <p class="hand" style="font-size: 1.75rem">Handwritten Caveat, for sticky notes only</p>
+        <p><a class="link" href="about.html">An inline text link (hover me)</a></p>
+      </article>
+    </section>
+
+  </main>
 </body>
 </html>
