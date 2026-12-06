@@ -1,6 +1,28 @@
-# Inspiration screenshots are other people's work: never commit them
+# Never commit these (GitHub Pages serves everything in the repo)
+
+# Inspiration screenshots are other people's work
 inspiration/
 Prompt/
+
+# Build notes and source files that aren't part of the site
+BUILD_PROMPT.md
+BUILD_PROMPT*.md
+avatar-original.glb
+**/avatar-original.glb
+
+# Original, uncompressed images (only the web-sized copies are committed).
+# Put originals in an originals/ folder, or name them *-original.*
+originals/
+**/originals/
+*-original.png
+*-original.jpg
+*-original.jpeg
+*-original.tif
+*-original.tiff
+*-original.heic
+*.psd
+*.blend
+*.blend1
 
 # OS / editor clutter
 .DS_Store

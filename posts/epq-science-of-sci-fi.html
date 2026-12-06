@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EPQ: the science of sci-fi · Matteo Roberts</title>
+  <meta name="description" content="My Extended Project Qualification (A*): how realistic is the science in science fiction? Including my own simulation of Gargantua, the black hole from Interstellar.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="EPQ: How realistic is the science of space exploration in film?">
+  <meta property="og:description" content="My EPQ (A*): how realistic is the science in science fiction? Including my own simulation of Gargantua, the black hole from Interstellar.">
+  <meta property="og:image" content="../images/blackhole.webp">
+
+  <link rel="icon" href="../images/logo.jpg" type="image/jpeg">
+  <link rel="icon" href="../images/logo.webp" type="image/webp">
+  <link rel="apple-touch-icon" href="../images/logo.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Inter:ital,wght@0,300;0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&family=Pixelify+Sans:wght@400;500&display=swap">
+  <link rel="stylesheet" href="../css/styles.css">
+  <script src="../js/content.js" defer></script>
+  <script src="../js/main.js" defer></script>
+</head>
+<body data-page="post" data-root="../" data-slug="epq-science-of-sci-fi">
+  <noscript><p class="noscript">This site uses a little JavaScript for its menu and content. Please enable it for the full experience.</p></noscript>
+
+  <main id="main" tabindex="-1">
+    <article class="post">
+
+      <header class="post-header post-column">
+        <a class="back-link" href="../blog.html">← All projects</a>
+        <ul class="tag-row post-tags" data-slot="post-tags" aria-label="Tags"></ul>
+        <h1 class="post-title" data-slot="post-title">EPQ: the science of sci-fi</h1>
+        <p class="post-meta meta" data-slot="post-meta"></p>
+      </header>
+
+      <!-- Cover image (images/blackhole.webp): set in content.js -->
+      <div data-slot="post-cover"></div>
+
+      <div class="prose post-column">
+
+        <h2>Overview</h2>
+        <p>In my EPQ (Extended Project Qualification), I examined the realism of science in science fiction. The project was awarded an A*.</p>
+
+        <h2>The question</h2>
+        <p>How realistic is the science of space exploration in film? Exploring black holes, worm holes, special relativity and orbital mechanics. 
+        </p>
+
+        <h2>What I looked at</h2>
+        <p>write this when u get the epq<em>Interstellar</em>.]</p>
+
+        <h2>What I found</h2>
+        <p>write this when u get the epq</p>
+
+        <h2>Simulating Gargantua</h2>
+        <p>As part of my EPQ, I wanted to test one of the most famous pieces of “realistic” sci-fi: Gargantua, the black hole from <em>Interstellar</em>. Rather than just reading about how it was made, I built my own simulation of it, using volumetrics and ray tracing in Blender to show how light is bent and absorbed by a black hole.</p>
+
+        <figure>
+          <img src="../images/blackhole.webp" alt="My render of a black hole: a dark circular shadow edged by a thin bright ring, with a glowing orange accretion disk that appears to arch over the top of the shadow and curve underneath it" width="1920" height="1080" loading="lazy">
+          <figcaption>A still from my simulation of Gargantua.</figcaption>
+        </figure>
+
+        <p>The most striking result is how gravity reshapes what you see. The glowing accretion disk, the hot gas swirling around the black hole, appears to arch over the top of the black hole and underneath it. That isn’t the disk’s real shape: it’s gravitational lensing, with the black hole bending light from the far side of the disk up and over into view.</p>
+
+        <p>Closer in, gravity is strong enough to bend light into a complete circle. This happens at the photon sphere:</p>
+
+        <!-- Native MathML: the wrapper scrolls sideways if the equation is too wide -->
+        <div class="math-display">
+          <math display="block" displaystyle="true">
+            <mi>r</mi>
+            <mo>=</mo>
+            <mfrac>
+              <mrow><mn>3</mn><mi>G</mi><mi>M</mi></mrow>
+              <msup><mi>c</mi><mn>2</mn></msup>
+            </mfrac>
+            <mo>=</mo>
+            <mn>1.5</mn>
+            <msub><mi>r</mi><mi mathvariant="normal">s</mi></msub>
+          </math>
+        </div>
+
+        <p>where <math display="inline"><msub><mi>r</mi><mi mathvariant="normal">s</mi></msub><mo>=</mo><mfrac><mrow><mn>2</mn><mi>G</mi><mi>M</mi></mrow><msup><mi>c</mi><mn>2</mn></msup></mfrac></math> is the Schwarzschild radius, the radius of the event horizon. In other words, light can orbit a non-spinning black hole at one and a half times the radius of its event horizon. These orbits are unstable: the slightest nudge sends the light spiralling in or escaping into space. The light that escapes after looping part of the way round forms the thin, bright photon ring that hugs the edge of the black hole’s dark shadow.</p>
+
+        <p>Gargantua adds a twist: it spins extremely fast. Light travelling with the spin can orbit much closer, approaching 0.5 <var>r</var><sub>s</sub>, while light travelling against it has to stay out near 2 <var>r</var><sub>s</sub>. This is part of why Gargantua’s shadow is slightly lopsided rather than a perfect circle.</p>
+
+        <p>Seeing these effects emerge from the physics in my own simulation showed me how much real science went into <em>Interstellar</em>’s visuals.</p>
+
+        <figure class="post-video">
+          <video controls playsinline preload="metadata" poster="../images/blackhole.webp" width="1920" height="1080">
+            <source src="../videos/blackhole.mp4" type="video/mp4">
+            Your browser can’t play this video. <a href="../videos/blackhole.mp4">Download it instead</a>.
+          </video>
+          <figcaption>My simulation of Gargantua, the black hole from <em>Interstellar</em>, made as part of my EPQ.</figcaption>
+        </figure>
+
+        <h2>What I learned</h2>
+        <p>[What you took away from running a long independent research project.]</p>
+
+        <!-- [PLACEHOLDER] Links box: hidden because imgs/FirstDraft.pdf isn't in
+             this project. To show it, put the PDF at files/epq-first-draft.pdf
+             and remove the comment markers around this section.
+        <section class="post-links" aria-labelledby="links-title">
+          <h2 id="links-title">Links</h2>
+          <ul>
+            <li><a href="../files/epq-first-draft.pdf" target="_blank" rel="noopener">Read the first draft (PDF) ↗</a></li>
+          </ul>
+        </section>
+        -->
+
+      </div>
+
+      <nav class="post-nav post-column" data-slot="post-nav" aria-label="More posts"></nav>
+
+    </article>
+  </main>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>This website · Matteo Roberts</title>
+  <meta name="description" content="How I rebuilt my portfolio from scratch with plain HTML, CSS and a little JavaScript, plus a 3D avatar.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="This website">
+  <meta property="og:description" content="How I rebuilt my portfolio from scratch, with no frameworks and a 3D avatar.">
+  <meta property="og:image" content="../images/avatar.png">
+  <link rel="icon" href="../images/logo.jpg" type="image/jpeg">
+  <link rel="icon" href="../images/logo.webp" type="image/webp">
+  <link rel="apple-touch-icon" href="../images/logo.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Inter:ital,wght@0,300;0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&family=Pixelify+Sans:wght@400;500&display=swap">
+  <link rel="stylesheet" href="../css/styles.css">
+  <script src="../js/content.js" defer></script>
+  <script src="../js/main.js" defer></script>
+</head>
+<body data-page="post" data-root="../" data-slug="this-website">
+  <noscript><p class="noscript">This site uses a little JavaScript for its menu and content. Please enable it for the full experience.</p></noscript>
+
+  <main id="main" tabindex="-1">
+    <article class="post">
+
+      <header class="post-header post-column">
+        <a class="back-link" href="../blog.html">← All projects</a>
+        <ul class="tag-row post-tags" data-slot="post-tags" aria-label="Tags"></ul>
+        <h1 class="post-title" data-slot="post-title">This website</h1>
+        <p class="post-meta meta" data-slot="post-meta"></p>
+      </header>
+
+      <div data-slot="post-cover"></div>
+
+      <div class="prose post-column">
+
+        <aside class="callout">
+          <span class="callout__icon" aria-hidden="true">✏️</span>
+          <div>
+            <p><strong>[DRAFT]</strong> The facts below describe how this site is actually built, but the wording is a first draft. This is a rough guide, but you can access all my html, css and js from the repo.</p>
+          </div>
+        </aside>
+
+        <h2>Overview</h2>
+        <p>I rebuilt my portfolio from scratch with plain HTML, CSS and a small amount of JavaScript. There are no frameworks, no build tools and no npm packages. The only extras are Google Fonts and Google's <code>&lt;model-viewer&gt;</code>, which runs the 3D avatar.</p>
+
+        <h2>The problem</h2>
+        <p>My old site was a few static pages that were awkward to update. I wanted something that felt like mine, loaded quickly, and could be updated without touching any layout code.</p>
+
+        <h2>What I built</h2>
+        <ul>
+          <li>Three pages (home, about, blog), plus a post page for each project</li>
+          <li>One file, <code>content.js</code>, that holds every piece of text on the site</li>
+          <li>A 3D avatar that waves on your first visit and throws the odd punch on the about page</li>
+          <li>Drifting "What I'm exploring" bubbles that bounce gently off each other</li>
+          <li>A blog with tag filters, a reading-progress bar and copyable code blocks</li>
+        </ul>
+
+        <h2>How it works</h2>
+        <p>Each page is a skeleton of empty slots. When the page loads, <code>main.js</code> reads <code>content.js</code> and fills them in. The nav and footer are built the same way, so they're defined once instead of copied into every page.</p>
+
+        <h3>Building HTML safely</h3>
+        <p>Everything is built with one small helper. Text always goes in as plain text, never as HTML, so nothing in the content can break the page:</p>
+<pre><code data-lang="javascript">function el(tag, attrs, children) {
+  const node = document.createElement(tag);
+  Object.keys(attrs || {}).forEach(function (key) {
+    if (key === "class") node.className = attrs[key];
+    else if (key === "text") node.textContent = attrs[key];
+    else node.setAttribute(key, attrs[key]);
+  });
+  (children || []).forEach(function (child) {
+    node.append(typeof child === "string" ? document.createTextNode(child) : child);
+  });
+  return node;
+}
+
+// el("a", { class: "link", href: "/" }, ["Home"])</code></pre>
+
+        <h3>The avatar</h3>
+        <p>The avatar is a GLB model with three animations: idle, wave and punch. A still image shows while it loads, if it fails, and for anyone who has asked their device for reduced motion. The animation pauses whenever it's scrolled off screen or the tab is hidden, so it never wastes battery.</p>
+
+        <h3>The bubbles</h3>
+        <p>The "What I'm exploring" bubbles run on a single animation loop that moves them with CSS transforms only. They push apart when they touch, pause when you hover over them, and become a simple static row when reduced motion is on.</p>
+
+        <h2>Results</h2>
+        <p>What each page loads, apart from fonts:</p>
+        <table>
+          <thead>
+            <tr>
+              <th>File</th>
+              <th>What it does</th>
+              <th class="num">Size</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>styles.css</code></td>
+              <td>Every style on the site</td>
+              <td class="num">≈ 47 KB</td>
+            </tr>
+            <tr>
+              <td><code>main.js</code></td>
+              <td>Rendering and interactions</td>
+              <td class="num">≈ 56 KB</td>
+            </tr>
+            <tr>
+              <td><code>content.js</code></td>
+              <td>All the text</td>
+              <td class="num">≈ 13 KB</td>
+            </tr>
+            <tr>
+              <td><code>logo.webp</code></td>
+              <td>Logo and favicon</td>
+              <td class="num">45 KB</td>
+            </tr>
+            <tr>
+              <td><code>avatar.glb</code></td>
+              <td>3D avatar (home and about only)</td>
+              <td class="num">895 KB</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h2>What I learned</h2>
+        <ol>
+          <li>Plain HTML, CSS and JavaScript go a long way before you need a framework.</li>
+          <li>Keeping content separate from layout makes a site much easier to keep up to date.</li>
+          <li>Accessibility is easier to build in from the start than to add at the end.</li>
+        </ol>
+
+        <section class="post-links" aria-labelledby="links-title">
+          <h2 id="links-title">Links</h2>
+          <ul>
+            <li><a href="https://github.com/matteo-roberts/matteorobertsportfolio.github.io" target="_blank" rel="noopener noreferrer">GitHub repo ↗</a></li>
+          </ul>
+        </section>
+
+      </div>
+
+      <nav class="post-nav post-column" data-slot="post-nav" aria-label="More posts"></nav>
+
+    </article>
+  </main>
+</body>
+</html>

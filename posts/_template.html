@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<!--
+  ==========================================================================
+  POST TEMPLATE
+
+  To write a new post:
+    1. Copy this file to posts/my-new-post.html (lowercase, words joined
+       with hyphens). Change the 4 things marked "CHANGE ME" in <head>, and
+       set data-slug on <body> to the same name, e.g. "my-new-post".
+       Then write your post inside <div class="prose"> below.
+    2. Add one entry for it to the "posts" list in js/content.js, with the
+       same slug. The title, tags, date, read time, status, cover image and
+       the previous / next links all come from that entry automatically.
+
+  Everything between <div class="prose"> and its closing </div> is plain
+  HTML: delete the parts you don't need. The suggested structure for a
+  project write-up is:
+    Overview → The problem → What I built → How it works (with code)
+    → Results → What I learned → Links
+  ==========================================================================
+-->
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- CHANGE ME (1 of 4): the browser-tab title -->
+  <title>Post title · Matteo Roberts</title>
+
+  <!-- CHANGE ME (2 of 4): one sentence describing the post (for search engines) -->
+  <meta name="description" content="One sentence describing this post.">
+
+  <!-- CHANGE ME (3 of 4): title and description again, for link previews -->
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Post title">
+  <meta property="og:description" content="One sentence describing this post.">
+
+  <!-- CHANGE ME (4 of 4): the preview image (your cover, or keep the avatar) -->
+  <meta property="og:image" content="../images/avatar.png">
+
+  <!-- Delete this line in your copy: it stops search engines listing the template -->
+  <meta name="robots" content="noindex">
+
+  <!-- Everything below stays the same in every post -->
+  <link rel="icon" href="../images/logo.jpg" type="image/jpeg">
+  <link rel="icon" href="../images/logo.webp" type="image/webp">
+  <link rel="apple-touch-icon" href="../images/logo.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Inter:ital,wght@0,300;0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&family=Pixelify+Sans:wght@400;500&display=swap">
+  <link rel="stylesheet" href="../css/styles.css">
+  <script src="../js/content.js" defer></script>
+  <script src="../js/main.js" defer></script>
+</head>
+
+<!-- data-slug must match this file's name (without .html) and its slug in content.js -->
+<body data-page="post" data-root="../" data-slug="">
+  <noscript><p class="noscript">This site uses a little JavaScript for its menu and content. Please enable it for the full experience.</p></noscript>
+
+  <main id="main" tabindex="-1">
+    <article class="post">
+
+      <!-- Header: filled in automatically from content.js (leave as it is).
+           The title here is only a fallback if the post isn't in content.js yet. -->
+      <header class="post-header post-column">
+        <a class="back-link" href="../blog.html">← All projects</a>
+        <ul class="tag-row post-tags" data-slot="post-tags" aria-label="Tags"></ul>
+        <h1 class="post-title" data-slot="post-title">Post template</h1>
+        <p class="post-meta meta" data-slot="post-meta">Not listed in content.js · copy this file to start a post</p>
+      </header>
+
+      <!-- Cover image: shown here automatically if the post has a "cover" in content.js -->
+      <div data-slot="post-cover"></div>
+
+      <!-- ================= Your post starts here ================= -->
+      <div class="prose post-column">
+
+        <!-- A callout / note box. Change the emoji or delete the whole <aside>. -->
+        <aside class="callout">
+          <span class="callout__icon" aria-hidden="true">💡</span>
+          <div>
+            <p><strong>This is the post template.</strong> Every style you can use in a post is shown on this page. Copy the bits you need.</p>
+          </div>
+        </aside>
+
+        <h2>Overview</h2>
+        <p>Two or three sentences: what you built, why, and the headline result. Someone who only reads this paragraph should still get the point.</p>
+
+        <h2>The problem</h2>
+        <p>What question were you trying to answer, or what was annoying you? Text can be <strong>bold</strong>, <em>italic</em>, a <a href="https://example.com" target="_blank" rel="noopener noreferrer">link to another site</a>, or <code>inline code</code>.</p>
+
+        <!-- A quote -->
+        <blockquote>
+          <p>A quote from a paper, a lecture or a book that framed the problem.</p>
+        </blockquote>
+
+        <h2>What I built</h2>
+        <!-- A bulleted list. Use <ol> instead of <ul> for a numbered list. -->
+        <ul>
+          <li>The first thing it does</li>
+          <li>The second thing it does</li>
+          <li>The tools you used, e.g. Python, NumPy, pandas</li>
+        </ul>
+
+        <h2>How it works</h2>
+        <p>Explain the idea step by step, then show the important code.</p>
+
+        <h3>A smaller heading</h3>
+        <!-- A code block. data-lang sets the small label at the top; a Copy
+             button is added automatically. Inside <pre>, write < as &lt;
+             and & as &amp; (everything else can be pasted as it is). -->
+<pre><code data-lang="python">def greet(name):
+    """Say hello."""
+    return f"Hello, {name}!"
+
+print(greet("world"))</code></pre>
+
+        <!-- An image with a caption. Put images in images/posts/.
+             Always describe the image in alt="..." for screen readers. -->
+        <figure>
+          <img src="../images/posts/monte-carlo-cover.webp" alt="Simulated price paths fanning out over time" width="1200" height="675" loading="lazy">
+          <figcaption>A caption explaining what the image shows.</figcaption>
+        </figure>
+
+        <h2>Results</h2>
+        <p>A table works well for numbers. Add class="num" to number cells so the digits line up.</p>
+        <!-- A results table. Add or remove <tr> rows and <th>/<td> cells as needed. -->
+        <table>
+          <thead>
+            <tr>
+              <th>Test</th>
+              <th class="num">Value</th>
+              <th class="num">Time</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>First run</td>
+              <td class="num">1.23</td>
+              <td class="num">10 ms</td>
+            </tr>
+            <tr>
+              <td>Second run</td>
+              <td class="num">4.56</td>
+              <td class="num">20 ms</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h2>What I learned</h2>
+        <ol>
+          <li>Something that surprised you</li>
+          <li>Something you'd do differently next time</li>
+        </ol>
+
+        <!-- Links box: keep the links you have and delete the rest.
+             For a PDF, put the file in a "files" folder and link to "../files/name.pdf". -->
+        <section class="post-links" aria-labelledby="links-title">
+          <h2 id="links-title">Links</h2>
+          <ul>
+            <li><a href="https://github.com/" target="_blank" rel="noopener noreferrer">GitHub repo ↗</a></li>
+            <li><a href="https://example.com" target="_blank" rel="noopener noreferrer">Live demo ↗</a></li>
+            <li><a href="../files/report.pdf" target="_blank" rel="noopener">PDF report ↗</a></li>
+          </ul>
+        </section>
+
+      </div>
+      <!-- ================= Your post ends here ================= -->
+
+      <!-- Previous / next posts: filled in automatically (leave as it is) -->
+      <nav class="post-nav post-column" data-slot="post-nav" aria-label="More posts"></nav>
+
+    </article>
+  </main>
+</body>
+</html>

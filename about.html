@@ -5,7 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>About · Matteo Roberts</title>
   <meta name="description" content="About Matteo Roberts: background, education, experience and what I believe.">
-  <link rel="icon" href="images/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="profile">
+  <meta property="og:title" content="About · Matteo Roberts">
+  <meta property="og:description" content="Natural Sciences at Cambridge: background, education and what I believe.">
+  <meta property="og:image" content="images/avatar.png">
+  <link rel="icon" href="images/logo.jpg" type="image/jpeg">
+  <link rel="icon" href="images/logo.webp" type="image/webp">
+  <link rel="apple-touch-icon" href="images/logo.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Inter:ital,wght@0,300;0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&family=Pixelify+Sans:wght@400;500&display=swap">
@@ -17,12 +23,69 @@
   <noscript><p class="noscript">This site uses a little JavaScript for its menu and content. Please enable it for the full experience.</p></noscript>
 
   <main id="main" tabindex="-1">
-    <!-- TEMPORARY placeholder: built properly in a later step -->
-    <section class="graph-paper">
-      <div class="container section">
-        <h1 class="display h-hero">About</h1>
+    <!-- All text on this page comes from the "about" section of js/content.js -->
+
+    <!-- ================= Header ================= -->
+    <section class="about-hero graph-paper" aria-labelledby="about-title">
+      <div class="about-hero__grid container">
+
+        <div class="about-hero__text">
+          <p class="badge" data-slot="about-badge"></p>
+          <h1 class="about-title" id="about-title" data-slot="about-headline">About me</h1>
+          <div class="about-intro" data-slot="about-intro"></div>
+          <ul class="tag-row about-skills" data-slot="about-skills" aria-label="Skills"></ul>
+        </div>
+
+        <div class="about-hero__visual">
+          <!-- 3D avatar: main.js adds the model on top of this still image -->
+          <div class="avatar" data-avatar>
+            <img class="avatar__still" src="images/avatar.png" alt="3D cartoon avatar of Matteo" width="543" height="999" fetchpriority="high">
+          </div>
+          <div class="about-hero__note" data-slot="about-note"></div>
+        </div>
+
       </div>
     </section>
+
+    <!-- ================= Dark band ================= -->
+    <section class="dark-band" aria-label="About me">
+      <div class="container">
+        <p class="dark-band__text reveal" data-slot="about-bio"></p>
+      </div>
+    </section>
+
+    <!-- ================= Timeline ================= -->
+    <section class="container section reveal" aria-labelledby="timeline-title">
+      <h2 class="label" id="timeline-title" data-slot="timeline-label">Education &amp; experience</h2>
+      <p class="timeline__note" data-slot="timeline-note"></p>
+      <div class="timeline">
+        <div class="timeline__head" aria-hidden="true">
+          <span>Period / Place</span>
+          <span>What I did</span>
+          <span>Key result</span>
+        </div>
+        <ol class="timeline__rows" data-slot="timeline"></ol>
+      </div>
+    </section>
+
+    <!-- ================= Things I believe ================= -->
+    <section class="beliefs" aria-labelledby="beliefs-title">
+      <div class="beliefs__grid container section">
+        <div class="beliefs__intro reveal">
+          <h2 class="label beliefs__label" id="beliefs-title" data-slot="beliefs-label">Things I believe</h2>
+          <p class="beliefs__statement" data-slot="beliefs-statement"></p>
+        </div>
+        <ul class="beliefs__list reveal" data-slot="beliefs"></ul>
+      </div>
+    </section>
+
+    <!-- ================= Outside of work ================= -->
+    <section class="container section reveal" aria-labelledby="interests-title">
+      <h2 class="display h-section" id="interests-title">Outside of work</h2>
+      <p class="lead-light interests__intro" data-slot="interests-intro"></p>
+      <ul class="interests" data-slot="interests"></ul>
+    </section>
+
   </main>
 </body>
 </html>

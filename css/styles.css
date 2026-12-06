@@ -13,8 +13,22 @@
      9.  Site footer
      10. Scroll reveal
      11. Reduced motion
-
-   Page-specific sections are added below these as the site is built.
+     12. 3D avatar (shared by home + about)
+     13. Sticky notes
+     14. Home: hero
+     15. Home: Lately
+     16. Home: What I'm exploring
+     17. Home: Projects
+     18. Status pill badge
+     19. About: header
+     20. About: dark band
+     21. About: timeline
+     22. About: things I believe
+     23. About: outside of work
+     24. Blog: header
+     25. Blog: tag filter chips + post list
+     26. Post page: progress bar, header, cover, previous / next
+     27. Post page: article typography (.prose)
    ========================================================================== */
 
 
@@ -42,6 +56,13 @@
   --on-dark: #f5f3ee;
   --on-dark-muted: #a8a29e;
   --on-dark-line: #3a3431;
+
+  --color-divider: #e7e5e4; /* thin lines between home-page sections */
+
+  --sky-top: #0b1020;       /* "What I'm exploring" night-sky band */
+  --sky-bottom: #05070d;
+  --sky-text: #f5f3ee;      /* off-white: ~15:1 on the glass chips (AA) */
+  --sky-green: #8fd16a;     /* growth labels: ~8.7:1 on the glass chips (AA) */
 
   --note-yellow: #fde58a;   /* sticky notes */
   --note-blue: #cfe0fb;
@@ -156,6 +177,11 @@ button {
 ::selection {
   background: var(--accent);
   color: var(--text);
+}
+
+/* The hidden attribute always wins over display rules below */
+[hidden] {
+  display: none !important;
 }
 
 .visually-hidden {
@@ -298,6 +324,28 @@ p {
 
 .section {
   padding-block: var(--section-y);
+}
+
+/* Thin line between home-page sections: the container's content width,
+   not edge to edge. The sections' own padding gives the equal space
+   above and below it. */
+.section-divider {
+  width: calc(min(100%, var(--container)) - var(--gutter) * 2);
+  height: 1px;
+  margin: 0 auto;
+  border: 0;
+  background: var(--color-divider);
+}
+
+/* The last section before the footer: its bottom padding matches the
+   footer's top padding, so the divider between them sits in the middle */
+.section--before-footer {
+  padding-bottom: var(--space-8);
+}
+
+[data-page="home"] .site-footer {
+  border-top: 0;                 /* the divider above replaces this line */
+  padding-top: var(--space-8);
 }
 
 
@@ -460,9 +508,17 @@ p {
   text-decoration: none;
 }
 
-.nav__brand img {
-  width: 26px;
+/* Logo: same 26px height as before; width follows the image's own
+   proportions. Never cropped or stretched. */
+.nav__logo {
+  display: flex;
+  flex: none;
+}
+
+.nav__logo img {
+  width: auto;
   height: 26px;
+  object-fit: contain;
 }
 
 /* "Currently" pill: desktop only */
@@ -718,4 +774,1823 @@ p {
   .card:hover {
     transform: none;
   }
+}
+
+
+/* ==========================================================================
+   12. 3D avatar (shared by home + about)
+   The box is 2:3. main.js's camera settings are tuned to this ratio so the
+   whole body (including the punch) stays in frame: keep them in step.
+   The still image sits where the 3D model's body will appear, so the swap
+   from image to model is a soft crossfade.
+   ========================================================================== */
+.avatar {
+  position: relative;
+  width: min(100%, 24rem);
+  aspect-ratio: 2 / 3;
+}
+
+/* Soft shadow under the still image (the 3D model draws its own) */
+.avatar::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 5.5%;
+  width: 46%;
+  height: 5%;
+  transform: translateX(-50%);
+  background: radial-gradient(closest-side, rgb(28 25 23 / 0.22), transparent);
+  transition: opacity 0.6s var(--ease);
+}
+
+.avatar__still {
+  position: absolute;
+  left: 50%;
+  bottom: 7%;
+  width: auto;
+  height: 84.5%;
+  max-width: none;
+  transform: translateX(-50%);
+  transition: opacity 0.6s var(--ease);
+}
+
+.avatar__model {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  opacity: 0;
+  transition: opacity 0.6s var(--ease);
+  --poster-color: transparent;
+}
+
+.avatar.is-3d .avatar__model {
+  opacity: 1;
+}
+
+.avatar.is-3d .avatar__still,
+.avatar.is-3d::before {
+  opacity: 0;
+}
+
+/* Keyboard button over the avatar. Mouse and touch pass through it to the
+   model; it only shows itself (outline + label) when focused or hovered. */
+.avatar__action {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  pointer-events: none;
+}
+
+.avatar__action:focus-visible {
+  outline: 2px dashed var(--text);
+  outline-offset: -2px;
+}
+
+.avatar__hint {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  padding: 0.35rem 0.85rem;
+  border-radius: var(--radius-pill);
+  background: var(--text);
+  color: var(--bg);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, 4px);
+  transition: opacity var(--dur), transform var(--dur) var(--ease);
+}
+
+.avatar__action:focus-visible .avatar__hint,
+.avatar:hover .avatar__hint {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+
+/* ==========================================================================
+   13. Sticky notes
+   A button with two faces; .note[aria-pressed="true"] flips it over.
+   ========================================================================== */
+.note {
+  display: block;
+  width: 11.5rem;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  perspective: 900px;
+  transform: rotate(var(--tilt, -4deg));
+  transition: transform var(--dur) var(--ease);
+}
+
+.note:hover,
+.note:focus-visible {
+  transform: rotate(0deg);
+}
+
+.note__inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.6s var(--ease);
+}
+
+.note[aria-pressed="true"] .note__inner {
+  transform: rotateY(180deg);
+}
+
+.note__face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.4rem 1.1rem 1.1rem;
+  background: var(--note-yellow);
+  box-shadow: 0 2px 3px rgb(28 25 23 / 0.08), 0 14px 24px -10px rgb(28 25 23 / 0.35);
+  color: var(--text);
+  font-size: 1.55rem;
+  line-height: 1.1;
+  text-align: center;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+/* A strip of tape along the top */
+.note__face::before {
+  content: "";
+  position: absolute;
+  top: -0.6rem;
+  left: 50%;
+  width: 4.5rem;
+  height: 1.3rem;
+  transform: translateX(-50%) rotate(-2deg);
+  background: rgb(255 255 255 / 0.55);
+  box-shadow: 0 1px 2px rgb(28 25 23 / 0.08);
+}
+
+.note__face--back {
+  transform: rotateY(180deg);
+}
+
+.note--blue .note__face {
+  background: var(--note-blue);
+}
+
+
+/* ==========================================================================
+   14. Home: hero
+   Mobile: text, then the sticky note, then stats + avatar.
+   Desktop: avatar + stats on the left, text on the right, note on the edge.
+   ========================================================================== */
+.hero {
+  padding-block: clamp(1.5rem, 4vw, 3.5rem) var(--section-y);
+}
+
+.hero__grid {
+  position: relative;
+  display: grid;
+  gap: var(--space-6);
+  align-items: center;
+}
+
+.hero__text .status-line {
+  margin-bottom: var(--space-5);
+}
+
+.hero__title {
+  margin-bottom: var(--space-6);
+}
+
+.hero__text .lead {
+  margin-bottom: var(--space-4);
+  max-width: 34rem;
+}
+
+.hero__text .lead-light {
+  max-width: 34rem;
+}
+
+.hero__buttons {
+  margin-top: var(--space-6);
+}
+
+.hero__visual {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: end;
+  gap: var(--space-4);
+}
+
+.hero__visual .avatar {
+  justify-self: center;
+  width: min(100%, 18rem);
+}
+
+.hero__note {
+  position: relative;
+  z-index: 2;
+  justify-self: end;
+  margin-block: calc(var(--space-6) * -1);
+  --tilt: 4deg;
+}
+
+.hero__note .note {
+  width: 9.5rem;
+}
+
+.hero__note .note__face {
+  font-size: 1.3rem;
+}
+
+/* Fun stats */
+.stats {
+  padding-bottom: 12%;
+}
+
+.stats__list {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stats__item {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.stats__item:last-child {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+
+.stats__value {
+  font-size: var(--fs-lg);
+  font-weight: 500;
+}
+
+.stats__label {
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.stats__date {
+  margin-top: var(--space-4);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--muted);
+}
+
+@media (min-width: 56rem) {
+  .hero__grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "visual text";
+    gap: var(--space-7);
+  }
+
+  .hero__visual {
+    grid-area: visual;
+    gap: var(--space-5);
+  }
+
+  .hero__text {
+    grid-area: text;
+  }
+
+  .hero__visual .avatar {
+    width: min(100%, 24rem);
+  }
+
+  /* Pinned to the bottom edge of the hero, half over the next section */
+  .hero__note {
+    position: absolute;
+    top: calc(100% + var(--space-2));
+    right: var(--gutter);
+    margin: 0;
+  }
+
+  .hero__note .note {
+    width: 11.5rem;
+  }
+
+  .hero__note .note__face {
+    font-size: 1.55rem;
+  }
+}
+
+
+/* ==========================================================================
+   15. Home: Lately
+   ========================================================================== */
+.lately {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lately__group {
+  display: grid;
+  gap: var(--space-3);
+  padding-block: var(--space-5);
+}
+
+.lately__group + .lately__group {
+  border-top: 1px solid var(--line);
+}
+
+.lately__date {
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.lately__items {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lately__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.lately__thumb {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 1.2rem;
+  object-fit: cover;
+}
+
+.lately__title {
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.lately__meta {
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.older-btn {
+  margin-top: var(--space-3);
+  padding: 0.5rem 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: color var(--dur);
+}
+
+.older-btn:hover {
+  color: var(--text);
+}
+
+@media (min-width: 48rem) {
+  .lately__group {
+    grid-template-columns: 10rem minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+
+  .lately__date {
+    padding-top: 0.7rem;
+  }
+}
+
+
+/* ==========================================================================
+   16. Home: What I'm exploring
+   ========================================================================== */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.55rem 1.1rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  line-height: 1.15;
+}
+
+.chip__topic {
+  font-size: var(--fs-lg);
+}
+
+.chip__level {
+  margin-top: 0.15rem;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--green);
+}
+
+/* Drifting mode (added by main.js unless reduced motion is on).
+   main.js sets the area's height and moves each chip with transform. */
+.chips--drift {
+  position: relative;
+  display: block;
+}
+
+.chips--drift .chip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: max-content;
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
+  will-change: transform;
+  transition: box-shadow var(--dur) var(--ease);
+}
+
+.chips--drift .chip.is-held {
+  z-index: 2;
+  box-shadow: var(--shadow-lift);
+}
+
+.chips--drift .chip.is-dragging {
+  cursor: grabbing;
+}
+
+.chips--drift .chip:focus-visible {
+  border-radius: 12px;
+  outline-offset: 3px;
+}
+
+
+/* Night-sky band (home page). main.js draws the stars on .sky__stars;
+   the nebula glow is CSS, in the green / orange of the Cat's Eye logo. */
+.sky {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--sky-text);
+  background:
+    radial-gradient(ellipse 55% 60% at 0% 0%, rgb(120 200 60 / 0.10), transparent 70%),
+    radial-gradient(ellipse 50% 55% at 100% 100%, rgb(240 95 35 / 0.09), transparent 70%),
+    linear-gradient(180deg, var(--sky-top), var(--sky-bottom));
+}
+
+.sky__stars {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.sky .h-section {
+  color: var(--sky-text);
+}
+
+.sky :focus-visible {
+  outline-color: var(--sky-text);
+}
+
+/* Glass chips, readable on the dark sky */
+.sky .chip {
+  border-color: rgb(255 255 255 / 0.18);
+  background: rgb(255 255 255 / 0.08);
+  color: var(--sky-text);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+.sky .chip__level {
+  color: var(--sky-green);
+}
+
+.sky .chips--drift .chip.is-held {
+  border-color: rgb(255 255 255 / 0.32);
+  background: rgb(255 255 255 / 0.12);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.45);
+}
+
+
+/* ==========================================================================
+   17. Home: Projects
+   ========================================================================== */
+.projects {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.projects li + li {
+  border-top: 1px solid var(--line);
+}
+
+.project {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--space-5);
+  row-gap: var(--space-1);
+  padding-block: var(--space-5);
+  text-decoration: none;
+}
+
+.project__icon {
+  display: grid;
+  grid-row: span 2;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  border-radius: var(--radius);
+  background: var(--icon-bg, var(--accent));
+  font-size: 1.75rem;
+  transition: transform var(--dur) var(--ease);
+}
+
+/* When a post has a cover, it replaces the emoji square */
+.project__icon.has-cover {
+  overflow: hidden;
+  background: var(--dark);
+}
+
+.project__icon.has-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.project:hover .project__icon {
+  transform: rotate(-6deg) scale(1.05);
+}
+
+.project__title {
+  display: block;
+  font-size: var(--fs-xl);
+  line-height: 1.1;
+  text-decoration: underline 2px;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.18em;
+  transition: text-decoration-color var(--dur);
+}
+
+.project:hover .project__title {
+  text-decoration-color: currentColor;
+}
+
+.project__summary {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.project__status {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.projects__more {
+  margin-top: var(--space-6);
+  font-weight: 600;
+}
+
+@media (min-width: 40rem) {
+  .project {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .project__icon {
+    grid-row: auto;
+  }
+
+  .project__status {
+    font-size: var(--fs-sm);
+  }
+}
+
+
+/* ==========================================================================
+   18. Status pill badge (red/pink, with a dot)
+   ========================================================================== */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 1rem 0.45rem 0.85rem;
+  border-radius: var(--radius-pill);
+  background: var(--pink-bg);
+  color: var(--pink-text);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 1.2;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+
+.badge::before {
+  content: "";
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--pink-dot);
+}
+
+.badge:empty {
+  display: none;
+}
+
+
+/* ==========================================================================
+   19. About: header
+   Mobile: text, then a smaller avatar. Desktop: text left, avatar right,
+   with the blue sticky note on the avatar's top corner.
+   ========================================================================== */
+.about-hero {
+  padding-block: clamp(2rem, 5vw, 4rem) clamp(3rem, 6vw, 5rem);
+}
+
+.about-hero__grid {
+  display: grid;
+  gap: var(--space-6);
+  align-items: center;
+}
+
+.about-title {
+  margin-block: var(--space-5) var(--space-6);
+  /* Sized so each of the three lines fits its column on one line */
+  font-size: clamp(2.5rem, 1rem + 3.3vw, 4.25rem);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+
+.about-title__line {
+  display: block;
+}
+
+.about-title__line:last-child {
+  color: var(--muted);
+  font-style: italic;
+  font-weight: 400;
+}
+
+.about-intro {
+  display: grid;
+  gap: var(--space-1);
+  max-width: 34rem;
+  color: var(--muted);
+  font-size: var(--fs-md);
+  font-weight: 300;
+  line-height: 1.5;
+}
+
+.about-skills {
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.about-hero__visual {
+  position: relative;
+  justify-self: center;
+  width: min(100%, 15rem);
+}
+
+.about-hero__visual .avatar {
+  width: 100%;
+}
+
+.about-hero__note {
+  position: absolute;
+  top: 4%;
+  right: -2.5rem;
+  z-index: 2;
+  --tilt: 5deg;
+}
+
+.about-hero__note .note {
+  width: 7.5rem;
+}
+
+.about-hero__note .note__face {
+  padding: 1rem 0.7rem 0.7rem;
+  font-size: 1.05rem;
+}
+
+@media (min-width: 56rem) {
+  .about-hero__grid {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    gap: var(--space-7);
+  }
+
+  .about-hero__visual {
+    width: min(100%, 22rem);
+  }
+
+  .about-hero__note {
+    top: 6%;
+    right: -1.5rem;
+  }
+
+  .about-hero__note .note {
+    width: 9.5rem;
+  }
+
+  .about-hero__note .note__face {
+    padding: 1.2rem 0.9rem 0.9rem;
+    font-size: 1.3rem;
+  }
+}
+
+
+/* ==========================================================================
+   20. About: dark band
+   ========================================================================== */
+.dark-band {
+  padding-block: clamp(3.5rem, 2.5rem + 5vw, 7rem);
+  background: var(--dark);
+  color: var(--on-dark);
+}
+
+.dark-band__text {
+  max-width: 52rem;
+  font-size: var(--fs-xl);
+  font-weight: 300;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+
+
+/* ==========================================================================
+   21. About: timeline
+   Desktop: a three-column table with subtly alternating rows.
+   Mobile: each row becomes a stacked card.
+   ========================================================================== */
+.timeline__note {
+  max-width: 44rem;
+  margin-top: var(--space-4);
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+
+.timeline {
+  margin-top: var(--space-7);
+}
+
+.timeline__head {
+  display: none;
+}
+
+.timeline__rows {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline__row {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.timeline__period {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
+.timeline__marker {
+  flex: none;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+.timeline__marker--green { background: var(--green); }
+.timeline__marker--pink { background: var(--pink-dot); }
+.timeline__marker--blue { background: #5b8def; }
+
+.timeline__place {
+  margin-top: var(--space-2);
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.timeline__role {
+  margin-top: 0.2rem;
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+
+.timeline__detail {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+
+.timeline__results {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.result-tag {
+  padding: 0.3em 0.75em;
+  border-radius: var(--radius-pill);
+  background: #efede8;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 1.3;
+}
+
+@media (min-width: 48rem) {
+  .timeline__head,
+  .timeline__row {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.5fr) minmax(0, 0.9fr);
+    column-gap: var(--space-6);
+  }
+
+  .timeline__head {
+    display: grid;
+    padding: 0 var(--space-5) var(--space-3);
+    border-bottom: 1px solid var(--line);
+    font-size: var(--fs-xs);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: var(--muted);
+  }
+
+  .timeline__head span:last-child {
+    text-align: right;
+  }
+
+  .timeline__rows {
+    gap: 0;
+  }
+
+  .timeline__row {
+    align-items: start;
+    padding: var(--space-5);
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .timeline__row:nth-child(even) {
+    background: rgb(28 25 23 / 0.022);
+  }
+
+  .timeline__detail {
+    padding-top: 1.55rem;
+  }
+
+  .timeline__results {
+    justify-content: flex-end;
+    padding-top: 1.45rem;
+  }
+}
+
+
+/* ==========================================================================
+   22. About: things I believe (dark section)
+   ========================================================================== */
+.beliefs {
+  background: var(--dark);
+  color: var(--on-dark);
+}
+
+.beliefs__grid {
+  display: grid;
+  gap: var(--space-7);
+}
+
+.beliefs__label {
+  color: var(--on-dark-muted);
+}
+
+.beliefs__statement {
+  margin-top: var(--space-4);
+  font-size: var(--fs-xl);
+  font-weight: 300;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.beliefs__list {
+  display: grid;
+  gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.belief {
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--on-dark-line);
+}
+
+.belief__icon {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--on-dark-line);
+  border-radius: 10px;
+  color: var(--accent);
+}
+
+.belief__icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.belief__title {
+  margin-top: var(--space-4);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+
+.belief__text {
+  margin-top: var(--space-2);
+  color: var(--on-dark-muted);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+
+@media (min-width: 40rem) {
+  .beliefs__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-6);
+  }
+}
+
+@media (min-width: 64rem) {
+  .beliefs__grid {
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr);
+    gap: var(--space-8);
+  }
+}
+
+
+/* ==========================================================================
+   23. About: outside of work
+   ========================================================================== */
+.interests__intro {
+  margin-top: calc(var(--space-5) * -1);
+  margin-bottom: var(--space-6);
+}
+
+.interests {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.interest {
+  padding: var(--space-5);
+}
+
+.interest__emoji {
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+.interest__title {
+  margin-top: var(--space-4);
+  font-size: var(--fs-md);
+  font-weight: 600;
+}
+
+.interest__text {
+  margin-top: var(--space-2);
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+
+
+/* ==========================================================================
+   24. Blog: header
+   ========================================================================== */
+.blog-hero {
+  padding-block: clamp(2.5rem, 6vw, 5rem) clamp(2rem, 4vw, 3rem);
+}
+
+/* Label with a short dash line after it */
+.blog-hero__label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.blog-hero__label::after {
+  content: "";
+  width: 2.5rem;
+  height: 1px;
+  background: currentColor;
+}
+
+.blog-hero__title {
+  margin-top: var(--space-5);
+  font-size: var(--fs-hero);
+}
+
+.blog-hero__subtitle {
+  margin-top: var(--space-3);
+  color: var(--muted);
+  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);
+  line-height: 1.2;
+}
+
+
+/* ==========================================================================
+   25. Blog: tag filter chips + post list
+   ========================================================================== */
+.blog-list {
+  padding-bottom: var(--section-y);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-6);
+  padding: 0;
+  list-style: none;
+}
+
+.filter {
+  padding: 0.5em 1.1em;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  line-height: 1.2;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  transition: background-color var(--dur), border-color var(--dur), color var(--dur);
+}
+
+.filter:hover {
+  border-color: var(--text);
+}
+
+.filter[aria-pressed="true"] {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--bg);
+}
+
+/* Smaller tag for meta columns; .tag--link for tags that are links */
+.tag--sm {
+  padding: 0.3em 0.75em;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: var(--muted);
+}
+
+.tag--link {
+  text-decoration: none;
+  transition: border-color var(--dur);
+}
+
+.tag--link:hover {
+  border-color: var(--text);
+}
+
+/* Pulled slightly wider than the text so the hover tint has breathing room */
+.post-list {
+  margin: 0 calc(var(--space-4) * -1);
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.post-row {
+  position: relative;
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--space-4);
+  border-bottom: 1px solid var(--line);
+  transition: background-color var(--dur);
+}
+
+.post-row:hover {
+  background: rgb(230 184 74 / 0.09);
+}
+
+/* Keyboard focus outlines the whole row */
+.post-row:focus-within {
+  outline: 2px solid var(--text);
+  outline-offset: -2px;
+}
+
+.post-row__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  text-transform: uppercase;
+}
+
+.post-row__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.post-row__title {
+  font-size: var(--fs-xl);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.post-row__link {
+  text-decoration: none;
+}
+
+.post-row__link:focus-visible {
+  outline: none;
+}
+
+/* Makes the whole row clickable */
+.post-row__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.post-row__excerpt {
+  max-width: 40rem;
+  margin-top: var(--space-3);
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.post-row__read {
+  display: inline-block;
+  margin-top: var(--space-4);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  transition: transform var(--dur) var(--ease);
+}
+
+.post-row:hover .post-row__read {
+  transform: translateX(4px);
+}
+
+.post-row__thumb {
+  display: none;
+}
+
+.blog-empty {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+  padding-block: var(--space-7);
+  color: var(--muted);
+}
+
+.blog-empty strong {
+  color: var(--text);
+}
+
+@media (min-width: 48rem) {
+  .post-row {
+    grid-template-columns: 11rem minmax(0, 1fr);
+    column-gap: var(--space-7);
+    padding-inline: var(--space-5);
+  }
+
+  .post-list {
+    margin-inline: calc(var(--space-5) * -1);
+  }
+
+  .post-row.has-thumb {
+    grid-template-columns: 11rem minmax(0, 1fr) 10rem;
+  }
+
+  .post-row__meta {
+    flex-direction: column;
+    align-items: flex-start;
+    padding-top: 0.45rem;
+  }
+
+  .post-row__thumb {
+    display: block;
+    width: 10rem;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    object-fit: cover;
+  }
+}
+
+
+/* ==========================================================================
+   26. Post page: progress bar, header, cover, previous / next
+   ========================================================================== */
+.progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  height: 3px;
+  pointer-events: none;
+}
+
+.progress__fill {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+/* Narrow column shared by the header, article and post links */
+.post-column {
+  width: 100%;
+  max-width: calc(44rem + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.post-header {
+  padding-block: clamp(2rem, 5vw, 4rem) var(--space-6);
+}
+
+.back-link {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color var(--dur);
+}
+
+.back-link:hover {
+  color: var(--text);
+}
+
+.post-tags {
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.post-tags:empty {
+  display: none;
+}
+
+.post-title {
+  margin-top: var(--space-4);
+  font-size: var(--fs-2xl);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+
+.post-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  font-size: var(--fs-sm);
+}
+
+.post-meta:empty {
+  display: none;
+}
+
+.post-cover {
+  width: 100%;
+  max-width: calc(56rem + var(--gutter) * 2);
+  margin: 0 auto var(--space-7);
+  padding-inline: var(--gutter);
+}
+
+.post-cover img {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.post-cover figcaption {
+  margin-top: var(--space-3);
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  text-align: center;
+}
+
+.post-nav {
+  display: grid;
+  gap: var(--space-4);
+  margin-block: var(--space-8) var(--section-y);
+  padding-top: var(--space-6);
+  /* A divider the same width as the text column (not its padding) */
+  background: linear-gradient(var(--line), var(--line)) var(--gutter) 0 / calc(100% - var(--gutter) * 2) 1px no-repeat;
+}
+
+.post-nav__link {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  text-decoration: none;
+  transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+
+.post-nav__link:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lift);
+}
+
+.post-nav__title {
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.post-nav__spacer {
+  display: none;
+}
+
+@media (min-width: 40rem) {
+  .post-nav {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .post-nav__spacer {
+    display: block;
+  }
+
+  .post-nav__link--next {
+    text-align: right;
+  }
+}
+
+
+/* ==========================================================================
+   27. Post page: article typography (.prose)
+   Styles for everything you might write in a post.
+   ========================================================================== */
+.prose {
+  font-size: var(--fs-md);
+  line-height: 1.75;
+}
+
+/* Keeps lines to roughly 70 characters */
+.prose > * {
+  max-width: 68ch;
+}
+
+.prose > * + * {
+  margin-top: 1.25em;
+}
+
+.prose h2 {
+  margin-top: 2.4em;
+  font-size: var(--fs-xl);
+  letter-spacing: -0.02em;
+}
+
+.prose h3 {
+  margin-top: 1.8em;
+  font-size: var(--fs-lg);
+}
+
+.prose h2 + *,
+.prose h3 + * {
+  margin-top: 0.75em;
+}
+
+.prose a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  text-decoration-color: var(--accent);
+  transition: text-decoration-color var(--dur);
+}
+
+.prose a:hover {
+  text-decoration-color: currentColor;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.4em;
+}
+
+.prose li + li {
+  margin-top: 0.4em;
+}
+
+.prose li::marker {
+  color: var(--muted);
+}
+
+.prose blockquote {
+  margin-inline: 0;
+  padding-left: 1.25em;
+  border-left: 3px solid var(--accent);
+  color: var(--muted);
+  font-style: italic;
+}
+
+.prose hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin-block: 2.5em;
+}
+
+/* Inline code */
+.prose code {
+  padding: 0.12em 0.4em;
+  border-radius: 5px;
+  background: #efede8;
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+}
+
+/* Code blocks (main.js adds the bar with the language label and Copy button) */
+.code-block {
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--dark);
+  color: var(--on-dark);
+}
+
+.code-block__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: 0.45rem 0.6rem 0.45rem 1.1rem;
+  border-bottom: 1px solid var(--on-dark-line);
+}
+
+.code-block__lang {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--on-dark-muted);
+  text-transform: lowercase;
+}
+
+.code-block__copy {
+  min-width: 5.5rem;
+  padding: 0.35rem 0.85rem;
+  border: 1px solid var(--on-dark-line);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--on-dark);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--dur), border-color var(--dur);
+}
+
+.code-block__copy:hover {
+  border-color: var(--on-dark-muted);
+  background: rgb(255 255 255 / 0.06);
+}
+
+.code-block__copy:focus-visible {
+  outline-color: var(--on-dark);
+}
+
+.prose pre {
+  max-width: none;
+  margin: 0;
+  padding: 1.1rem 1.25rem 1.25rem;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.65;
+  tab-size: 4;
+}
+
+.prose pre:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+
+.prose pre code {
+  padding: 0;
+  background: none;
+  font-size: inherit;
+  color: inherit;
+}
+
+/* Images with captions */
+.prose figure {
+  margin-inline: 0;
+}
+
+.prose figure img {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.prose figcaption {
+  margin-top: var(--space-3);
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  text-align: center;
+}
+
+/* Videos: the full width of the article column */
+.prose > .post-video {
+  max-width: none;
+}
+
+.post-video video {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--dark);
+}
+
+/* Maths (native MathML, no library) */
+.prose math {
+  font-family: math, "Cambria Math", "STIX Two Math", serif;
+}
+
+/* Inline maths: a touch larger so it matches the body text's size */
+.prose p math {
+  font-size: 1.08em;
+}
+
+/* Block equations: centred, slightly larger, with space around them.
+   The wrapper scrolls sideways on narrow screens instead of overflowing.
+   The <math> is as wide as its content but never narrower than the column,
+   so a short equation is centred and a too-wide one starts at the left edge
+   (and can be scrolled to) instead of spilling off both sides. */
+.prose > .math-display {
+  max-width: none;
+  margin-block: 1.25em;
+  padding-block: 0.35em;
+  overflow-x: auto;
+  overflow-y: hidden;
+  text-align: center;
+  font-size: 1.3em;
+  line-height: 1.2;
+  -webkit-overflow-scrolling: touch;
+}
+
+.prose > .math-display + * {
+  margin-top: 1.5em;
+}
+
+.math-display math {
+  display: block math;     /* must stay a "math" display, or MathML layout is lost */
+  width: max-content;
+  min-width: 100%;
+  padding-inline: 0.1em;
+}
+
+.prose var {
+  font-style: italic;
+}
+
+.prose sup,
+.prose sub {
+  font-size: 0.7em;
+  line-height: 0;
+}
+
+/* Two code blocks side by side ("before / after"); stacked on small screens.
+   On wide screens it breaks out of the text column to the cover's width. */
+.prose > .code-compare {
+  display: grid;
+  gap: var(--space-5);
+  max-width: none;
+}
+
+.code-compare__col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.code-compare__col .code-block {
+  flex: 1;
+}
+
+.code-compare__label {
+  margin-bottom: var(--space-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.code-compare__time {
+  margin-top: var(--space-3);
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  text-align: center;
+}
+
+.code-compare__time strong {
+  color: var(--text);
+  font-family: var(--font-mono);
+}
+
+@media (min-width: 52rem) {
+  .prose > .code-compare {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (min-width: 64rem) {
+  .prose > .code-compare {
+    margin-inline: -6rem;
+  }
+}
+
+/* Callout / note box */
+.callout {
+  display: flex;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid rgb(230 184 74 / 0.45);
+  border-radius: var(--radius);
+  background: rgb(230 184 74 / 0.12);
+  font-size: var(--fs-base);
+  line-height: 1.6;
+}
+
+.callout__icon {
+  flex: none;
+  font-size: 1.25rem;
+  line-height: 1.4;
+}
+
+.callout > div > * + * {
+  margin-top: 0.6em;
+}
+
+/* Results tables */
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+.prose th,
+.prose td {
+  padding: 0.7rem 1rem;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.prose thead th {
+  border-bottom: 1px solid var(--line);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+
+.prose tbody tr + tr td {
+  border-top: 1px solid var(--line);
+}
+
+.prose tbody tr:nth-child(even) {
+  background: rgb(28 25 23 / 0.022);
+}
+
+/* Numbers line up when a cell has class="num" */
+.prose .num {
+  font-family: var(--font-mono);
+  text-align: right;
+}
+
+/* "Links" box: GitHub repo, live demo, PDF report */
+.post-links {
+  padding: var(--space-5) var(--space-6);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.post-links h2 {
+  margin: 0 0 var(--space-3);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  color: var(--muted);
+}
+
+.post-links ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.post-links li + li {
+  margin-top: 0;
+}
+
+.prose .post-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.55em 1.1em;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color var(--dur), background-color var(--dur);
+}
+
+.prose .post-links a:hover {
+  border-color: var(--text);
+  background: var(--bg);
 }
