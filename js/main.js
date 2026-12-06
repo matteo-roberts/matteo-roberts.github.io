@@ -216,7 +216,10 @@
     });
 
     const nav = el("nav", { class: "nav container", "aria-label": "Main" }, [brand, pill, toggle, list]);
-    const header = el("header", { class: "site-header", id: "top" }, [nav]);
+    // No id="top" here: the header is sticky, so it is always on screen and a
+    // "#top" link pointing at it would never scroll. With no element called
+    // "top", browsers send "#top" to the top of the page.
+    const header = el("header", { class: "site-header" }, [nav]);
 
     // Thin border under the header once the page has scrolled
     const onScroll = function () {
