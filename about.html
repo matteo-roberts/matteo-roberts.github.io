@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="css/styles.css">
   <script src="js/content.js" defer></script>
   <script src="js/main.js" defer></script>
+  <script src="js/grid.js" defer></script>
 </head>
 <body data-page="about" data-root="./">
   <noscript><p class="noscript">This site uses a little JavaScript for its menu and content. Please enable it for the full experience.</p></noscript>
@@ -26,7 +27,8 @@
     <!-- All text on this page comes from the "about" section of js/content.js -->
 
     <!-- ================= Header ================= -->
-    <section class="about-hero graph-paper" aria-labelledby="about-title">
+    <!-- data-grid: js/grid.js draws the interactive 3D grid behind this section -->
+    <section class="about-hero graph-paper" aria-labelledby="about-title" data-grid>
       <div class="about-hero__grid container">
 
         <div class="about-hero__text">

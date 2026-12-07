@@ -471,6 +471,29 @@ p {
   background-position: 0 0, -1px -1px, -1px -1px;
 }
 
+/* Interactive 3D grid (js/grid.js). The section becomes its own stacking
+   context so the canvas can sit behind the content but above the section's
+   background colour. The CSS grid above stays as the fallback until
+   grid.js has drawn, then .grid-live hides it. */
+[data-grid] {
+  position: relative;
+  isolation: isolate;
+}
+
+[data-grid].grid-live {
+  background-image: none;
+}
+
+.grid-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
 
 /* ==========================================================================
    8. Site header / nav (rendered by main.js)

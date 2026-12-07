@@ -114,7 +114,7 @@ const SITE = {
   about: {
 
     // Red pill at the top, e.g. "Open to summer 2027 internships"
-    badge: "[Open to summer 2027 internships]",
+    badge: "[Open to summer 2027 spring weeks]",
 
     // Big headline: exactly 3 lines. The third shows in grey italics.
     headline: ["Natural scientist.", "Future quant.", "Al Green on repeat."],
@@ -132,7 +132,7 @@ const SITE = {
     // Small blue sticky note on the avatar's corner (click to flip)
     stickyNote: {
       front: "Rugby, boxing and running keep me active and focused",
-      back: "Spurs supporter",
+      back: "Spurs fan",
     },
 
     // The dark band: one larger paragraph about you
