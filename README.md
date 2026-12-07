@@ -2,8 +2,12 @@
 
 My personal portfolio. Plain HTML, CSS and a little vanilla JavaScript, with no frameworks or build step.
 
-## Run it locally
+## How to run it
 
+#Online: 
+https://matteo-roberts.github.io/index.html
+
+#Locally:
 ```
 python -m http.server 8000
 ```
