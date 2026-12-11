@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Project notes · Matteo Roberts</title>
-  <meta name="description" content="Write-ups of Matteo Roberts's projects: coding, simulations, data analysis and finance models.">
+  <title>Projects · Matteo Roberts</title>
+  <meta name="description" content="Matteo Roberts's projects: coding, simulations, data analysis and finance models.">
+  <meta name="theme-color" content="#0a0a0a">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Project notes · Matteo Roberts">
-  <meta property="og:description" content="Write-ups of my projects: coding, simulations, data analysis and finance models.">
+  <meta property="og:title" content="Projects · Matteo Roberts">
+  <meta property="og:description" content="My projects: coding, simulations, data analysis and finance models.">
   <meta property="og:image" content="images/avatar.png">
   <link rel="icon" href="images/logo.jpg" type="image/jpeg">
   <link rel="icon" href="images/logo.webp" type="image/webp">
@@ -16,36 +17,70 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Inter:ital,wght@0,300;0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&family=Pixelify+Sans:wght@400;500&display=swap">
   <link rel="stylesheet" href="css/styles.css">
+  <!-- three.js starts downloading straight away, in parallel with the page -->
+  <link rel="modulepreload" href="js/vendor/three.module.min.js">
   <script src="js/content.js" defer></script>
   <script src="js/main.js" defer></script>
-  <script src="js/grid.js" defer></script>
+  <!-- The 3D spiral. If it can't run (old browser, no WebGL, reduced motion,
+       or the page opened straight from disk), the list view is shown instead. -->
+  <script type="module" src="js/spiral.js"></script>
 </head>
 <body data-page="blog" data-root="./">
   <noscript><p class="noscript">This site uses a little JavaScript for its menu and content. Please enable it for the full experience.</p></noscript>
 
-  <main id="main" tabindex="-1">
-    <!-- All text on this page comes from "blog" and "posts" in js/content.js -->
+  <main id="main" class="projects-page" tabindex="-1">
+    <!-- Project titles, tags and images all come from "posts" in js/content.js -->
+    <h1 class="visually-hidden" data-slot="blog-headline">Projects</h1>
 
-    <!-- ================= Header ================= -->
-    <!-- data-grid: js/grid.js draws the interactive 3D grid behind this section -->
-    <section class="blog-hero graph-paper" aria-labelledby="blog-title" data-grid>
-      <div class="container">
-        <p class="label blog-hero__label" data-slot="blog-label">Project notes</p>
-        <h1 class="display blog-hero__title" id="blog-title" data-slot="blog-headline">Things I've built</h1>
-        <p class="hand blog-hero__subtitle" data-slot="blog-subtitle"></p>
+    <!-- spiral • list switch (js/spiral.js shows it once the spiral can run) -->
+    <div class="view-toggle" role="group" aria-label="View projects as" data-view-toggle hidden>
+      <button class="view-toggle__btn" type="button" data-view-option="spiral" aria-pressed="true">spiral</button>
+      <span class="view-toggle__dot" aria-hidden="true"></span>
+      <button class="view-toggle__btn" type="button" data-view-option="list" aria-pressed="false">list</button>
+    </div>
+
+    <!-- Tag filters: work in both views -->
+    <div class="projects-bar">
+      <ul class="filters" data-slot="filters" aria-label="Filter projects by tag"></ul>
+      <p class="visually-hidden" data-slot="filter-status" aria-live="polite"></p>
+    </div>
+
+    <!-- ================= Spiral view (js/spiral.js) ================= -->
+    <section class="spiral" aria-label="Projects in 3D" data-spiral-root>
+      <div class="spiral__stage" data-spiral-stage></div>
+
+      <div class="spiral__loader" role="status" data-spiral-loader>
+        <span class="spiral__loader-bar" aria-hidden="true"><span></span></span>
+        <span class="spiral__loader-text">loading projects</span>
       </div>
+
+      <!-- Hover / focus label at the bottom centre -->
+      <p class="spiral__label" aria-hidden="true" data-spiral-label>
+        <img class="spiral__thumb" src="data:," alt="" width="40" height="40">
+        <span class="spiral__label-text">
+          <span class="spiral__label-title"></span>
+          <span class="spiral__label-meta"></span>
+        </span>
+        <span class="spiral__label-arrow">→</span>
+      </p>
+
+      <p class="spiral__hint" aria-hidden="true" data-spiral-hint>
+        <span class="spiral__hint-fine">scroll, drag or use ← → to spin</span>
+        <span class="spiral__hint-touch">swipe to spin, tap to open</span>
+      </p>
+
+      <!-- Keyboard and screen readers: real links, kept in step with the
+           spiral. Focusing one turns its card to the front. -->
+      <ul class="visually-hidden" aria-label="Projects" data-spiral-links></ul>
     </section>
 
-    <!-- ================= Filter + list ================= -->
-    <section class="container blog-list" aria-labelledby="blog-title">
-      <ul class="filters" data-slot="filters" aria-label="Filter posts by tag"></ul>
-      <p class="visually-hidden" data-slot="filter-status" aria-live="polite"></p>
-
-      <ol class="post-list" data-slot="posts"></ol>
+    <!-- ================= List view ================= -->
+    <section class="project-list" aria-label="All projects" data-project-list>
+      <ol class="title-list" data-slot="posts"></ol>
 
       <div class="blog-empty" data-empty hidden>
         <p>Nothing tagged <strong data-empty-tag></strong> yet.</p>
-        <button class="btn btn--dark" type="button">Show all posts</button>
+        <button class="btn btn--dark" type="button">Show all projects</button>
       </div>
     </section>
 

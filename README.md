@@ -12,7 +12,7 @@ https://matteo-roberts.github.io/index.html
 python -m http.server 8000
 ```
 
-Then open <http://localhost:8000>. (Opening the HTML files directly also mostly works, but the 3D avatar needs the local server.)
+Then open <http://localhost:8000>. (Opening the HTML files directly also mostly works, but the 3D avatar and the 3D projects spiral need the local server: opened from disk, the Projects page shows its list view.)
 
 ## Update the site
 
@@ -45,10 +45,21 @@ You shouldn't need to touch the HTML layout, `css/styles.css` or `js/main.js`.
      cover: "images/posts/my-cover.webp", // optional, 16:9; "" for none
      coverAlt: "What the cover shows",
      coverCaption: "",                  // optional
+     spiral: [                          // optional: pictures for the 3D spiral cards
+       "images/spiral/my-post-1.webp",  // (WebP, max 1024px wide; the first is
+       "images/spiral/my-post-2.webp",  //  also the hover thumbnail)
+     ],
+     video: "videos/my-clip.mp4",       // optional: one card plays this, muted
    },
    ```
 
 The post's title, tags, date, read time, status and cover, the blog list, the landing page's Projects section and the previous / next links all update automatically.
+
+## The Projects page (blog.html)
+
+`blog.html` shows the projects as a 3D spiral of cards (scroll, drag, swipe or use the arrow keys) with a "spiral • list" switch at the top. The spiral is `js/spiral.js`, using three.js from `js/vendor/`. Its main settings (cards per turn, spin speed, bend strength and more) are the commented constants at the top of `js/spiral.js`.
+
+The list view is shown instead when the visitor prefers reduced motion, when WebGL isn't available, or when the page is opened straight from disk.
 
 ## Files
 
@@ -60,7 +71,11 @@ posts/                one HTML file per post (+ _template.html)
 css/styles.css        the one stylesheet, organised by section
 js/content.js         ALL editable content
 js/main.js            rendering + interactions
-images/               avatar (avatar.glb + avatar.png still), logo, post images in images/posts/
+js/spiral.js          the 3D projects spiral on blog.html
+js/vendor/            three.js (MIT licence: three.LICENSE.txt)
+images/               avatar (avatar.glb + avatar.png still), logo, post images in images/posts/,
+                      spiral card images in images/spiral/
+videos/               post videos
 files/                (create when needed) PDFs linked from posts
 ```
 

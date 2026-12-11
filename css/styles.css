@@ -25,8 +25,8 @@
      21. About: timeline
      22. About: things I believe
      23. About: outside of work
-     24. Blog: header
-     25. Blog: tag filter chips + post list
+     24. Projects page (blog.html): dark theme, spiral + list views
+     25. Filter chips + tags
      26. Post page: progress bar, header, cover, previous / next
      27. Post page: article typography (.prose)
    ========================================================================== */
@@ -1851,46 +1851,488 @@ p {
 
 
 /* ==========================================================================
-   24. Blog: header
+   24. Projects page (blog.html): dark theme + spiral / list switch
+   The page is near-black with a faint grid and the logo's nebula glow.
+   Redefining the colour tokens here turns the shared header, footer,
+   buttons and filter chips dark on this page only.
+
+   <body data-view="spiral|list">          set by main.js / js/spiral.js
+   <body data-spiral="pending|ready|off">  whether the 3D spiral can run
    ========================================================================== */
-.blog-hero {
-  padding-block: clamp(2.5rem, 6vw, 5rem) clamp(2rem, 4vw, 3rem);
+[data-page="blog"] {
+  --bg: #0a0a0a;
+  --surface: #161514;
+  --text: #f3f1ec;
+  --muted: #9d9893;          /* ~7:1 on --bg (AA) */
+  --line: #292624;
+  --grid: rgb(255 255 255 / 0.035);
+  --color-divider: #292624;
+  color-scheme: dark;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(ellipse 55% 45% at 6% 4%, rgb(120 200 60 / 0.07), transparent 70%),
+    radial-gradient(ellipse 50% 45% at 96% 100%, rgb(240 95 35 / 0.06), transparent 70%),
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+  background-position: 0 0, 0 0, -1px -1px, -1px -1px;
+  background-attachment: fixed;
 }
 
-/* Label with a short dash line after it */
-.blog-hero__label {
+[data-page="blog"] ::selection {
+  background: var(--text);
+  color: var(--bg);
+}
+
+/* Header: fades into the page instead of a solid bar */
+[data-page="blog"] .site-header {
+  /* border-box: otherwise the gradient repeats into the 1px border as a dark line */
+  background: linear-gradient(to bottom, rgb(10 10 10 / 0.92), rgb(10 10 10 / 0)) border-box;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+[data-page="blog"] .site-header.is-scrolled {
+  border-bottom-color: var(--line);
+  background: rgb(10 10 10 / 0.86);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+/* The spiral • list switch takes the centre of the header */
+[data-page="blog"] .now-pill {
+  display: none;
+}
+
+[data-page="blog"] .btn--dark:hover {
+  background: #fff;
+}
+
+[data-page="blog"] .filter {
+  border-color: rgb(255 255 255 / 0.12);
+  background: rgb(22 21 20 / 0.6);
+  color: var(--muted);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+[data-page="blog"] .filter:hover {
+  border-color: rgb(255 255 255 / 0.5);
+  color: var(--text);
+}
+
+[data-page="blog"] .filter[aria-pressed="true"] {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--bg);
+}
+
+.projects-page {
+  position: relative;
+}
+
+/* --- spiral • list switch --- */
+.view-toggle {
+  position: fixed;
+  top: calc(var(--header-h) / 2);
+  left: 50%;
+  z-index: 60;                 /* above the sticky header */
   display: flex;
   align-items: center;
-  gap: var(--space-4);
+  gap: 0.7rem;
+  transform: translate(-50%, -50%);
+  font-size: var(--fs-sm);
 }
 
-.blog-hero__label::after {
-  content: "";
-  width: 2.5rem;
-  height: 1px;
-  background: currentColor;
-}
-
-.blog-hero__title {
-  margin-top: var(--space-5);
-  font-size: var(--fs-hero);
-}
-
-.blog-hero__subtitle {
-  margin-top: var(--space-3);
+.view-toggle__btn {
+  padding: 0.35rem 0.15rem;
+  border: 0;
+  background: none;
   color: var(--muted);
-  font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.25rem);
-  line-height: 1.2;
+  cursor: pointer;
+  transition: color var(--dur);
+}
+
+.view-toggle__btn:hover,
+.view-toggle__btn[aria-pressed="true"] {
+  color: var(--text);
+}
+
+.view-toggle__dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--text);
+}
+
+/* Small screens: the header is full, so it sits just below it */
+@media (max-width: 47.99rem) {
+  .view-toggle {
+    top: calc(var(--header-h) + 1.1rem);
+  }
+}
+
+/* --- Filter chips (both views) --- */
+.projects-bar {
+  position: relative;
+  z-index: 5;
+  padding: var(--space-2) var(--gutter) 0;
+}
+
+.projects-bar .filters {
+  justify-content: center;
+  margin: 0;
+}
+
+@media (max-width: 47.99rem) {
+  .projects-bar {
+    padding-top: 2.75rem;      /* room for the switch */
+  }
+
+  .projects-bar .filter {
+    padding: 0.45em 0.9em;
+  }
+}
+
+/* --- Spiral view --- */
+.spiral {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+[data-spiral="pending"] .spiral,
+[data-spiral="ready"] .spiral {
+  display: block;
+}
+
+.spiral__stage {
+  position: absolute;
+  inset: 0;
+  touch-action: none;          /* swipes spin the spiral instead of the page */
+  cursor: grab;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.spiral__stage.is-dragging {
+  cursor: grabbing;
+}
+
+.spiral__stage.is-pointing {
+  cursor: pointer;
+}
+
+.spiral__stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+}
+
+.spiral__loader {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  transform: translate(-50%, -50%);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  transition: opacity 0.4s;
+}
+
+.spiral__loader.is-done {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.spiral__loader-bar {
+  width: 8rem;
+  height: 1px;
+  overflow: hidden;
+  background: rgb(255 255 255 / 0.14);
+}
+
+.spiral__loader-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--text);
+  transform: scaleX(var(--progress, 0.08));
+  transform-origin: left;
+  transition: transform 0.3s var(--ease);
+}
+
+/* Hover / focus label: thumbnail + title, bottom centre */
+.spiral__label {
+  position: fixed;
+  left: 50%;
+  bottom: clamp(1.25rem, 4vh, 2.5rem);
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: calc(100vw - 2rem);
+  padding: 0.35rem 1.1rem 0.35rem 0.35rem;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: var(--radius-pill);
+  background: rgb(18 17 16 / 0.74);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  backdrop-filter: blur(14px) saturate(1.3);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.45);
+  color: var(--text);
+  opacity: 0;
+  transform: translate(-50%, 14px) scale(0.96);
+  transition: opacity 0.25s, transform 0.35s var(--ease);
+  pointer-events: none;
+}
+
+.spiral__label.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* Keyboard focus is shown on the label (the links themselves are hidden) */
+.spiral__label.is-focus {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+}
+
+.spiral__thumb {
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--surface);
+  object-fit: cover;
+}
+
+.spiral__label-text {
+  display: grid;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.spiral__label-title {
+  overflow: hidden;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.spiral__label-meta {
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  color: var(--muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.spiral__label-arrow {
+  color: var(--muted);
+}
+
+/* "How to use it" hint, bottom left; fades after the first spin */
+.spiral__hint {
+  position: fixed;
+  left: var(--gutter);
+  bottom: clamp(1.25rem, 4vh, 2.5rem);
+  z-index: 6;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  transition: opacity 0.6s;
+  pointer-events: none;
+}
+
+.spiral__hint.is-hidden {
+  opacity: 0;
+}
+
+.spiral__hint-touch {
+  display: none;
+}
+
+@media (hover: none) {
+  .spiral__hint-fine {
+    display: none;
+  }
+
+  .spiral__hint-touch {
+    display: inline;
+  }
+}
+
+/* On small screens the hint would sit under the label */
+@media (max-width: 47.99rem) {
+  .spiral__hint {
+    left: 50%;
+    bottom: auto;
+    top: calc(100svh - 7.5rem);
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+}
+
+/* Spiral view: the page doesn't scroll, the canvas fills the window and
+   takes the pointer everywhere except the controls */
+[data-view="spiral"][data-spiral] {
+  overflow: hidden;
+}
+
+[data-view="spiral"] .projects-page {
+  pointer-events: none;
+}
+
+[data-view="spiral"] .spiral,
+[data-view="spiral"] .view-toggle,
+[data-view="spiral"] .filters li {
+  pointer-events: auto;
+}
+
+[data-view="spiral"] .site-footer {
+  display: none;
+}
+
+[data-view="spiral"] .project-list {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  visibility: hidden;
+}
+
+[data-view="list"] .spiral {
+  visibility: hidden;
+}
+
+/* While switching, both views stay visible for the animation */
+.is-view-switching .project-list,
+.is-view-switching .spiral {
+  visibility: visible;
+}
+
+.is-view-switching .project-list {
+  pointer-events: none;
+}
+
+/* --- List view: big centred titles --- */
+.project-list {
+  display: grid;
+  place-items: center;
+  min-height: calc(100svh - var(--header-h) - 3.5rem);
+  padding: var(--space-6) var(--gutter) var(--space-8);
+}
+
+.title-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+
+.project-title__link {
+  position: relative;
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.35em;
+  padding-block: 0.06em;
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 1.1rem + 3.9vw, 4.75rem);
+  line-height: 1.08;
+  font-variant-ligatures: none;   /* Pixelify's "fi" ligature reads as an "A" */
+  color: var(--text);
+  text-decoration: none;
+  transition: opacity 0.3s var(--ease);
+}
+
+/* Hovering one title dims the others */
+.title-list:hover .project-title__link {
+  opacity: 0.32;
+}
+
+.title-list .project-title__link:hover,
+.title-list .project-title__link:focus-visible {
+  opacity: 1;
+}
+
+.project-title__year {
+  padding-top: 0.5em;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 1;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+/* Titles rise in, one after another (spiral -> list) ... */
+@keyframes title-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.9em);
+    filter: blur(6px);
+  }
+}
+
+/* ... and fade out from the bottom up (list -> spiral) */
+@keyframes title-out {
+  to {
+    opacity: 0;
+    transform: translateY(-0.4em);
+    filter: blur(6px);
+  }
+}
+
+.is-view-switching[data-view="list"] .project-title {
+  animation: title-in 0.7s var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 70ms + 150ms);
+}
+
+.is-view-switching[data-view="spiral"] .project-title {
+  animation: title-out 0.45s var(--ease) both;
+  animation-delay: calc(var(--rev, 0) * 60ms);
+}
+
+/* The cover that floats beside the cursor (main.js) */
+.list-preview {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 40;
+  width: clamp(12rem, 22vw, 20rem);
+  height: auto;
+  aspect-ratio: 16 / 10;
+  border-radius: 12px;
+  object-fit: cover;
+  box-shadow: 0 20px 60px rgb(0 0 0 / 0.55);
+  opacity: 0;
+  scale: 0.9;
+  transition: opacity 0.25s, scale 0.35s var(--ease);
+  pointer-events: none;
+}
+
+.list-preview.is-visible {
+  opacity: 1;
+  scale: 1;
+}
+
+@media (hover: none) {
+  .list-preview {
+    display: none;
+  }
 }
 
 
 /* ==========================================================================
-   25. Blog: tag filter chips + post list
+   25. Filter chips + tags (Projects page and post pages)
    ========================================================================== */
-.blog-list {
-  padding-bottom: var(--section-y);
-}
-
 .filters {
   display: flex;
   flex-wrap: wrap;
@@ -1943,137 +2385,17 @@ p {
   border-color: var(--text);
 }
 
-/* Pulled slightly wider than the text so the hover tint has breathing room */
-.post-list {
-  margin: 0 calc(var(--space-4) * -1);
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--line);
-}
-
-.post-row {
-  position: relative;
-  display: grid;
-  gap: var(--space-3);
-  padding: var(--space-6) var(--space-4);
-  border-bottom: 1px solid var(--line);
-  transition: background-color var(--dur);
-}
-
-.post-row:hover {
-  background: rgb(230 184 74 / 0.09);
-}
-
-/* Keyboard focus outlines the whole row */
-.post-row:focus-within {
-  outline: 2px solid var(--text);
-  outline-offset: -2px;
-}
-
-.post-row__meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-4);
-  text-transform: uppercase;
-}
-
-.post-row__tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-}
-
-.post-row__title {
-  font-size: var(--fs-xl);
-  font-weight: 600;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-}
-
-.post-row__link {
-  text-decoration: none;
-}
-
-.post-row__link:focus-visible {
-  outline: none;
-}
-
-/* Makes the whole row clickable */
-.post-row__link::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-}
-
-.post-row__excerpt {
-  max-width: 40rem;
-  margin-top: var(--space-3);
-  color: var(--muted);
-  line-height: 1.55;
-}
-
-.post-row__read {
-  display: inline-block;
-  margin-top: var(--space-4);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.16em;
-  transition: transform var(--dur) var(--ease);
-}
-
-.post-row:hover .post-row__read {
-  transform: translateX(4px);
-}
-
-.post-row__thumb {
-  display: none;
-}
-
 .blog-empty {
   display: grid;
-  justify-items: start;
+  justify-items: center;
   gap: var(--space-4);
   padding-block: var(--space-7);
   color: var(--muted);
+  text-align: center;
 }
 
 .blog-empty strong {
   color: var(--text);
-}
-
-@media (min-width: 48rem) {
-  .post-row {
-    grid-template-columns: 11rem minmax(0, 1fr);
-    column-gap: var(--space-7);
-    padding-inline: var(--space-5);
-  }
-
-  .post-list {
-    margin-inline: calc(var(--space-5) * -1);
-  }
-
-  .post-row.has-thumb {
-    grid-template-columns: 11rem minmax(0, 1fr) 10rem;
-  }
-
-  .post-row__meta {
-    flex-direction: column;
-    align-items: flex-start;
-    padding-top: 0.45rem;
-  }
-
-  .post-row__thumb {
-    display: block;
-    width: 10rem;
-    height: auto;
-    aspect-ratio: 16 / 9;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-sm);
-    object-fit: cover;
-  }
 }
 
 

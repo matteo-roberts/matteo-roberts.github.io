@@ -217,7 +217,8 @@ const SITE = {
 
 
   /* ------------------------------------------------------------------------
-     Blog page header
+     Blog page header. Not shown at the moment: blog.html is now the dark
+     Projects page (3D spiral + list), which has no header text.
      ------------------------------------------------------------------------ */
   blog: {
     label: "Project notes",
@@ -245,6 +246,12 @@ const SITE = {
                on the blog list. Leave as "" for none.
      coverAlt: describes the cover for screen readers
      coverCaption: optional small caption under the cover on the post page
+     spiral:   optional images for the 3D spiral on the Projects page, first
+               one first (it's also the hover thumbnail). Use WebP, at most
+               1024px wide, in images/spiral/. With none, the spiral uses the
+               cover, or a plain coloured card.
+     video:    optional video for one spiral card, played muted on a loop
+               (keep it short and small; MP4).
      ------------------------------------------------------------------------ */
   posts: [
     {
@@ -261,6 +268,11 @@ const SITE = {
       cover: "",
       coverAlt: "",
       coverCaption: "",
+      spiral: [
+        "images/spiral/website-home.webp",
+        "images/spiral/website-sky.webp",
+        "images/spiral/website-about.webp",
+      ],
     },
     {
       slug: "monte-carlo-dice-simulator",
@@ -276,6 +288,12 @@ const SITE = {
       cover: "",
       coverAlt: "",
       coverCaption: "",
+      spiral: [
+        "images/spiral/dice-cover.webp",
+        "images/spiral/dice-distribution.webp",
+        "images/posts/dice-convergence.webp",
+        "images/posts/dice-errorscale.webp",
+      ],
     },
     {
       slug: "epq-science-of-sci-fi",
@@ -291,6 +309,13 @@ const SITE = {
       cover: "images/blackhole.webp",
       coverAlt: "A black hole's dark shadow ringed by a thin bright photon ring, with a glowing orange accretion disk that appears to arch over the top and underneath it",
       coverCaption: "",
+      spiral: [
+        "images/spiral/blackhole-cover.webp",
+        "images/spiral/blackhole-frame-2.webp",
+        "images/spiral/blackhole-frame-1.webp",
+        "images/spiral/blackhole-frame-3.webp",
+      ],
+      video: "videos/blackhole.mp4",
     },
   ],
 };

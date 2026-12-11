@@ -17,7 +17,7 @@
      8. Sticky note
      9. Home page
      10. About page
-     11. Blog list page
+     11. Projects page (list view + filters; the 3D spiral is js/spiral.js)
      12. Post pages
      13. Start-up
    ========================================================================== */
@@ -1431,11 +1431,22 @@
 
 
   /* ========================================================================
-     11. Blog list page
-     Rows are built from SITE.posts (newest first). The tag chips filter the
-     list instantly; the chosen tag is kept in the address bar
-     (blog.html?tag=Python) so a filtered list can be linked to.
+     11. Projects page (blog.html)
+     This section builds the list view, the tag filters and the cover that
+     floats beside the cursor. The 3D spiral lives in js/spiral.js; this
+     section only picks the starting view and tells the spiral when the
+     filter changes (a "projects:filter" event on document).
+
+       <body data-view="spiral|list">          which view is showing
+       <body data-spiral="pending|ready|off">  pending = spiral.js still loading
+
+     The chosen tag is kept in the address bar (blog.html?tag=Python) so a
+     filtered page can be linked to.
      ======================================================================== */
+  const VIEW_KEY = "projects-view";         // sessionStorage: "spiral" or "list" (spiral.js uses the same key)
+  const SLOW_KEY = "projects-spiral-slow";  // set by spiral.js if the spiral ran slowly on a small screen
+  const SPIRAL_TIMEOUT = 10000;             // ms to wait for the spiral before showing the list instead
+
   function postUrl(post) {
     return ROOT + "posts/" + post.slug + ".html";
   }
@@ -1449,43 +1460,122 @@
     return el("time", { datetime: iso, text: longDate(parseDate(iso)) });
   }
 
-  function renderBlogRow(post) {
-    const children = [
-      el("div", { class: "post-row__meta meta" }, [
-        timeEl(post.date),
-        post.readTime ? el("span", { text: post.readTime + " min read" }) : null,
-        el("span", { class: "post-row__tags" }, (post.tags || []).map(function (tag) {
-          return el("span", { class: "tag tag--sm", text: tag });
-        })),
-      ]),
-      el("div", { class: "post-row__body" }, [
-        el("h2", { class: "post-row__title" }, [
-          // This link's ::after stretches over the whole row, so the row is clickable
-          el("a", { class: "post-row__link", href: postUrl(post), text: post.title }),
-        ]),
-        el("p", { class: "post-row__excerpt", text: post.excerpt || post.summary }),
-        el("span", { class: "post-row__read", "aria-hidden": "true", text: "Read →" }),
-      ]),
-    ];
-    if (post.cover) {
-      children.push(el("img", {
-        class: "post-row__thumb",
-        src: ROOT + post.cover,
-        alt: "",
-        width: "160",
-        height: "90",
-        loading: "lazy",
-        decoding: "async",
-      }));
+  /** A post's pictures on the Projects page: its spiral images, else its cover */
+  function projectImages(post) {
+    if (post.spiral && post.spiral.length) return post.spiral;
+    return post.cover ? [post.cover] : [];
+  }
+
+  function sessionGet(key) {
+    try {
+      return window.sessionStorage.getItem(key);
+    } catch (err) {
+      return null;
     }
-    return el("li", { class: "post-row" + (post.cover ? " has-thumb" : "") }, children);
+  }
+
+  /** Spiral or list? Decided before anything is drawn, so neither flashes up. */
+  function chooseProjectsView() {
+    const canSpiral = !reducedMotion.matches
+      && window.location.protocol !== "file:"   // browsers block modules opened straight from disk
+      && "noModule" in doc.createElement("script")
+      && supportsWebGL();
+    if (!canSpiral) {
+      body.dataset.spiral = "off";
+      body.dataset.view = "list";
+      return;
+    }
+
+    const stored = sessionGet(VIEW_KEY);
+    const small = window.matchMedia("(max-width: 47.99rem)").matches;
+    let view = "spiral";
+    if (stored === "spiral" || stored === "list") view = stored;
+    else if (small && sessionGet(SLOW_KEY) === "1") view = "list";
+
+    body.dataset.spiral = "pending";
+    body.dataset.view = view;
+
+    // If spiral.js never starts (a failed download, an old browser), show the list
+    window.setTimeout(function () {
+      if (body.dataset.spiral !== "pending") return;
+      body.dataset.spiral = "off";
+      body.dataset.view = "list";
+    }, SPIRAL_TIMEOUT);
+  }
+
+  function renderProjectRow(post) {
+    const image = projectImages(post)[0];
+    return el("li", { class: "project-title", "data-slug": post.slug }, [
+      el("a", {
+        class: "project-title__link",
+        href: postUrl(post),
+        "data-preview": image ? ROOT + image : null,
+      }, [
+        el("span", { class: "project-title__text", text: post.title }),
+        el("time", { class: "project-title__year", datetime: post.date, text: String(parseDate(post.date).getFullYear()) }),
+      ]),
+    ]);
+  }
+
+  /** The cover that floats beside the cursor while it's over a title (mouse only) */
+  function initListPreview(list) {
+    const GAP = 28;   // px between the cursor and the image
+    const preview = el("img", { class: "list-preview", alt: "", "aria-hidden": "true", decoding: "async" });
+    body.append(preview);
+
+    let current = null;
+    let x = 0, y = 0, tx = 0, ty = 0, tilt = 0, raf = 0;
+
+    function frame() {
+      const still = reducedMotion.matches;
+      const lastX = x;
+      x = still ? tx : x + (tx - x) * 0.2;
+      y = still ? ty : y + (ty - y) * 0.2;
+      // Leans a little in the direction it's moving
+      tilt = still ? 0 : tilt + (Math.max(-8, Math.min(8, (x - lastX) * 0.35)) - tilt) * 0.15;
+      // Swap to the cursor's left near the right-hand edge
+      const left = tx + GAP + preview.offsetWidth > window.innerWidth - 16;
+      preview.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0) "
+        + (left ? "translate(calc(-100% - " + GAP + "px),-50%)" : "translate(" + GAP + "px,-50%)")
+        + " rotate(" + tilt.toFixed(2) + "deg)";
+      raf = current ? window.requestAnimationFrame(frame) : 0;
+    }
+
+    function show(link, e) {
+      const src = link.dataset.preview;
+      if (!src) { hide(); return; }
+      if (!current) { x = tx = e.clientX; y = ty = e.clientY; }
+      current = link;
+      if (preview.getAttribute("src") !== src) preview.src = src;
+      preview.classList.add("is-visible");
+      if (!raf) raf = window.requestAnimationFrame(frame);
+    }
+
+    function hide() {
+      current = null;
+      preview.classList.remove("is-visible");
+    }
+
+    list.addEventListener("pointerover", function (e) {
+      if (e.pointerType !== "mouse") return;
+      const link = e.target.closest(".project-title__link");
+      if (link && link !== current) show(link, e);
+    });
+    list.addEventListener("pointermove", function (e) {
+      tx = e.clientX;
+      ty = e.clientY;
+    });
+    list.addEventListener("pointerout", function (e) {
+      const link = e.target.closest(".project-title__link");
+      if (link && !link.contains(e.relatedTarget)) hide();
+    });
+    list.addEventListener("click", hide);
+    window.addEventListener("scroll", hide, { passive: true });
+    window.addEventListener("pageshow", hide);
   }
 
   function renderBlog() {
-    const blog = SITE.blog || {};
-    fillText("blog-label", blog.label);
-    fillText("blog-headline", blog.headline);
-    fillText("blog-subtitle", blog.subtitle);
+    chooseProjectsView();
 
     const list = slot("posts");
     const filters = slot("filters");
@@ -1495,12 +1585,11 @@
 
     const posts = sortedPosts();
     const rows = posts.map(function (post) {
-      const row = renderBlogRow(post);
+      const row = renderProjectRow(post);
       list.append(row);
-      return { el: row, tags: post.tags || [] };
+      return { el: row, slug: post.slug, tags: post.tags || [] };
     });
-
-    if (!filters) return;
+    initListPreview(list);
 
     // Tags in order of how many posts use them (then A-Z)
     const counts = {};
@@ -1512,32 +1601,37 @@
     });
 
     const ALL = "All";
-    const buttons = [ALL].concat(tags).map(function (tag) {
+    const buttons = filters ? [ALL].concat(tags).map(function (tag) {
       const button = el("button", { class: "filter", type: "button", "aria-pressed": "false", text: tag });
       button.addEventListener("click", function () { apply(tag, true); });
       filters.append(el("li", null, [button]));
       return button;
-    });
+    }) : [];
 
     function apply(tag, fromClick) {
-      let shown = 0;
-      rows.forEach(function (row) {
+      const shown = rows.filter(function (row) {
         const match = tag === ALL || row.tags.indexOf(tag) >= 0;
         row.el.hidden = !match;
-        if (match) shown++;
+        return match;
+      });
+      // Order of the list's enter / leave animation: --i from the top, --rev from the bottom
+      shown.forEach(function (row, i) {
+        row.el.style.setProperty("--i", i);
+        row.el.style.setProperty("--rev", shown.length - 1 - i);
       });
       buttons.forEach(function (button) {
         button.setAttribute("aria-pressed", String(button.textContent === tag));
       });
       if (empty) {
-        empty.hidden = shown > 0;
+        empty.hidden = shown.length > 0;
         const msg = empty.querySelector("[data-empty-tag]");
         if (msg) msg.textContent = tag;
       }
       if (status && fromClick) {
+        const n = shown.length;
         status.textContent = tag === ALL
-          ? "Showing all " + shown + " posts"
-          : "Showing " + shown + (shown === 1 ? " post" : " posts") + " tagged " + tag;
+          ? "Showing all " + n + " projects"
+          : "Showing " + n + (n === 1 ? " project" : " projects") + " tagged " + tag;
       }
       if (fromClick) {
         try {
@@ -1545,13 +1639,17 @@
           window.history.replaceState(null, "", url);
         } catch (err) { /* file:// or blocked: filtering still works */ }
       }
+      // Tell the spiral (js/spiral.js) which projects to show
+      doc.dispatchEvent(new CustomEvent("projects:filter", {
+        detail: { tag: tag, slugs: shown.map(function (row) { return row.slug; }) },
+      }));
     }
 
     if (empty) {
       const reset = empty.querySelector("button");
       if (reset) reset.addEventListener("click", function () {
         apply(ALL, true);
-        buttons[0].focus();
+        if (buttons[0]) buttons[0].focus();
       });
     }
 
